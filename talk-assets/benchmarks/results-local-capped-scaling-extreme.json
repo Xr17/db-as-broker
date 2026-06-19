@@ -1,0 +1,89 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-02T22:52:06.161104",
+    "suffix" : "local-capped-scaling-extreme",
+    "machine" : "Mac OS X / 2 CPU / 2048 MB heap",
+    "bench_config" : {
+      "pause_seconds" : 10,
+      "warmup_seconds" : 5,
+      "repeats" : 2
+    }
+  },
+  "benchmarks" : {
+    "bench-1b-throughput-scaling" : {
+      "name" : "Throughput scaling — sans bucket vs avec bucket (K=32)",
+      "params" : {
+        "worker_counts" : [ 500, 1000, 1500, 2000 ],
+        "processing_ms" : 50,
+        "run_duration_sec" : 12,
+        "warmup_sec" : 5,
+        "repeats" : 2,
+        "preload" : 576000,
+        "buckets_k" : 32,
+        "theoretical_msg_s_per_worker" : 20.0
+      },
+      "series" : [ {
+        "workers" : 500,
+        "theoretical_msg_s" : 10000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 1179.7970703877454,
+          "BUCKETED_32" : 4940.826597464627
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 304,
+          "BUCKETED_32" : 94
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 1639,
+          "BUCKETED_32" : 201
+        }
+      }, {
+        "workers" : 1000,
+        "theoretical_msg_s" : 20000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 1024.1669432799226,
+          "BUCKETED_32" : 4492.811026351739
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 656,
+          "BUCKETED_32" : 206
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 4114,
+          "BUCKETED_32" : 430
+        }
+      }, {
+        "workers" : 1500,
+        "theoretical_msg_s" : 30000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 1067.974160608382,
+          "BUCKETED_32" : 3949.9402874461475
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 974,
+          "BUCKETED_32" : 383
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 5948,
+          "BUCKETED_32" : 697
+        }
+      }, {
+        "workers" : 2000,
+        "theoretical_msg_s" : 40000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 952.3340748593673,
+          "BUCKETED_32" : 3795.7727863712107
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 1361,
+          "BUCKETED_32" : 502
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 8407,
+          "BUCKETED_32" : 981
+        }
+      } ]
+    }
+  }
+}

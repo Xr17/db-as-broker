@@ -1,0 +1,224 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T08:01:41.399439",
+    "suffix" : "local-capped-scaling-adaptive",
+    "machine" : "Mac OS X / 2 CPU / 2048 MB heap",
+    "bench_config" : {
+      "warmup_seconds" : 5,
+      "repeats" : 2,
+      "pause_seconds" : 10
+    }
+  },
+  "benchmarks" : {
+    "bench-1b-throughput-scaling" : {
+      "name" : "Throughput scaling — sans bucket vs avec bucket (K=32, adaptif K=max(32, workers/5))",
+      "params" : {
+        "worker_counts" : [ 1, 10, 25, 50, 100, 150, 200, 250, 300, 500, 1000, 1500, 2000 ],
+        "processing_ms" : 50,
+        "run_duration_sec" : 12,
+        "warmup_sec" : 5,
+        "repeats" : 2,
+        "preload" : 576000,
+        "buckets_k" : 32,
+        "theoretical_msg_s_per_worker" : 20.0
+      },
+      "series" : [ {
+        "workers" : 1,
+        "theoretical_msg_s" : 20.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 15.590272673397322
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 64
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 71
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 32
+        }
+      }, {
+        "workers" : 10,
+        "theoretical_msg_s" : 200.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 156.2117778941252
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 63
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 75
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 32
+        }
+      }, {
+        "workers" : 25,
+        "theoretical_msg_s" : 500.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 385.10430603316735
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 64
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 75
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 32
+        }
+      }, {
+        "workers" : 50,
+        "theoretical_msg_s" : 1000.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 776.9518670709081
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 63
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 75
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 32
+        }
+      }, {
+        "workers" : 100,
+        "theoretical_msg_s" : 2000.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 1631.0159673551875
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 60
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 80
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 32
+        }
+      }, {
+        "workers" : 150,
+        "theoretical_msg_s" : 3000.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 2485.736355829031
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 59
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 73
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 32
+        }
+      }, {
+        "workers" : 200,
+        "theoretical_msg_s" : 4000.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 3294.0769619590737
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 59
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 78
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 40
+        }
+      }, {
+        "workers" : 250,
+        "theoretical_msg_s" : 5000.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 3925.3912702059743
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 60
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 118
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 50
+        }
+      }, {
+        "workers" : 300,
+        "theoretical_msg_s" : 6000.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 4566.0331330039535
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 61
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 108
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 60
+        }
+      }, {
+        "workers" : 500,
+        "theoretical_msg_s" : 10000.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 5377.354994363567
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 88
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 196
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 100
+        }
+      }, {
+        "workers" : 1000,
+        "theoretical_msg_s" : 20000.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 4759.385276493262
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 200
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 399
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 200
+        }
+      }, {
+        "workers" : 1500,
+        "theoretical_msg_s" : 30000.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 4434.412169554926
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 306
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 724
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 300
+        }
+      }, {
+        "workers" : 2000,
+        "theoretical_msg_s" : 40000.0,
+        "throughput_msg_s" : {
+          "BUCKETED_ADAPTIVE" : 3307.289696046092
+        },
+        "p50_ms" : {
+          "BUCKETED_ADAPTIVE" : 585
+        },
+        "p99_ms" : {
+          "BUCKETED_ADAPTIVE" : 1061
+        },
+        "bucket_k" : {
+          "BUCKETED_ADAPTIVE" : 400
+        }
+      } ]
+    }
+  }
+}

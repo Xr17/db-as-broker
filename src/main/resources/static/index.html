@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>db-queue-poc — dashboard</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; margin: 24px; background: #0f1419; color: #e6e6e6; }
+    h1 { font-weight: 400; }
+    .card { background: #1a212b; border-radius: 8px; padding: 16px 20px; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid #2a323d; }
+    th { color: #9aa3ad; font-weight: 500; text-transform: uppercase; font-size: 11px; }
+    code { background: #2a323d; padding: 2px 6px; border-radius: 3px; }
+    .actions button { background: #2563eb; color: white; border: 0; padding: 8px 14px; border-radius: 4px; cursor: pointer; margin-right: 8px; }
+    .status-PENDING { color: #fbbf24; }
+    .status-LOCKED  { color: #60a5fa; }
+    .status-DONE    { color: #34d399; }
+    .status-FAILED  { color: #f87171; }
+    .row { display: flex; gap: 24px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 280px; }
+    .stat { font-size: 32px; font-weight: 200; }
+    .stat-label { color: #9aa3ad; font-size: 12px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <h1>db-queue-poc — dashboard live</h1>
+
+  <div class="card actions">
+    <button onclick="enqueue(1000, 0)">+1000 jobs (priorité 0)</button>
+    <button onclick="enqueueMix(1000)">+1000 mix priorité</button>
+    <button onclick="enqueueDelayed()">+1 différé (30s)</button>
+    <button onclick="replay()">Replay FAILED</button>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <div class="stat-label">Taux d'échec (1h)</div>
+      <div class="stat" id="failure-rate">—</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Latence moy. (1h)</div>
+      <div class="stat" id="avg-latency">—</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Dernière mise à jour</div>
+      <div class="stat" id="taken-at" style="font-size: 16px;">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;font-weight:300;">Profondeur par (type, status)</h2>
+    <table id="depths">
+      <thead><tr><th>Type</th><th>Status</th><th style="text-align:right">Count</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;font-weight:300;">DLQ — derniers FAILED</h2>
+    <table id="dlq">
+      <thead><tr><th>ID</th><th>Product</th><th>Attempts</th><th>Last error</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+<script>
+async function refresh() {
+  try {
+    const m = await fetch('/admin/metrics').then(r => r.json());
+    document.getElementById('failure-rate').textContent = (m.failureRate1h * 100).toFixed(1) + '%';
+    document.getElementById('avg-latency').textContent = Math.round(m.avgLatencyMs1h) + ' ms';
+    document.getElementById('taken-at').textContent = new Date(m.takenAt).toLocaleTimeString();
+
+    const tbody = document.querySelector('#depths tbody');
+    tbody.innerHTML = '';
+    (m.depths || []).sort((a, b) => a.type.localeCompare(b.type) || a.status.localeCompare(b.status))
+      .forEach(d => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${d.type}</td><td class="status-${d.status}">${d.status}</td><td style="text-align:right">${d.count}</td>`;
+        tbody.appendChild(tr);
+      });
+
+    const dlq = await fetch('/admin/dlq?type=price_recompute&limit=10').then(r => r.json());
+    const dtb = document.querySelector('#dlq tbody');
+    dtb.innerHTML = '';
+    dlq.forEach(j => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><code>${j.id}</code></td><td>${j.payload?.productId ?? '?'}</td><td>${j.attempts}</td><td>${j.lastError ?? ''}</td>`;
+      dtb.appendChild(tr);
+    });
+  } catch (e) { console.error(e); }
+}
+
+async function enqueue(count, priority) {
+  await fetch(`/demo/enqueue?count=${count}&priority=${priority}&category=apparel`, { method: 'POST' });
+}
+async function enqueueMix(total) {
+  await fetch(`/demo/enqueue-mix?total=${total}`, { method: 'POST' });
+}
+async function enqueueDelayed() {
+  await fetch(`/demo/enqueue-delayed?productId=delayed-${Date.now()}&delaySeconds=30`, { method: 'POST' });
+}
+async function replay() {
+  const from = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const to = new Date(Date.now() + 60 * 1000).toISOString();
+  const r = await fetch(`/admin/replay?type=price_recompute&category=apparel&from=${from}&to=${to}`, { method: 'POST' });
+  const j = await r.json();
+  alert(`Replayed: ${j.modified}`);
+}
+
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

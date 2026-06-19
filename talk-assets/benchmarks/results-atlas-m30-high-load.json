@@ -1,0 +1,50 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T22:02:47.387990",
+    "suffix" : "atlas-m30-high-load",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "pause_seconds" : 10,
+      "warmup_seconds" : 5,
+      "repeats" : 3
+    }
+  },
+  "benchmarks" : {
+    "bench-22-atlas-high-load" : {
+      "name" : "Atlas high-load — BUCKETED K=32 (job 50ms, 100/200/500/1000w)",
+      "params" : {
+        "job_duration_ms" : 50,
+        "buckets_k" : 32,
+        "jobs_per_run" : 300000,
+        "run_seconds" : 10,
+        "worker_counts" : [ 100, 200, 500, 1000 ]
+      },
+      "series" : [ {
+        "workers" : 100,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : 621.921164287324,
+        "theoretical_msg_s" : 2000.0,
+        "efficiency" : 0.310960582143662
+      }, {
+        "workers" : 200,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : 846.7856423830777,
+        "theoretical_msg_s" : 4000.0,
+        "efficiency" : 0.21169641059576944
+      }, {
+        "workers" : 500,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : 848.4102287007349,
+        "theoretical_msg_s" : 10000.0,
+        "efficiency" : 0.08484102287007349
+      }, {
+        "workers" : 1000,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : 852.1950380573136,
+        "theoretical_msg_s" : 20000.0,
+        "efficiency" : 0.04260975190286568
+      } ]
+    }
+  }
+}

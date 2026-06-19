@@ -1,0 +1,155 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T18:08:25.537791",
+    "suffix" : "local-ticket-sweep",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "warmup_seconds" : 5,
+      "repeats" : 3,
+      "pause_seconds" : 2
+    }
+  },
+  "benchmarks" : {
+    "bench-15-ticket-sweep" : {
+      "name" : "WT ticket sweep (wiredTigerConcurrentWriteTransactions × workers × mode)",
+      "params" : {
+        "ticket_values" : [ 64, 128, 256, 512 ],
+        "worker_counts" : [ 100, 200, 500, 1000 ],
+        "buckets_k" : 32,
+        "job_duration_ms" : 50,
+        "jobs_per_run" : 200000,
+        "run_seconds" : 10
+      },
+      "series" : [ {
+        "tickets" : 64,
+        "workers" : 100,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1788.7457689476664,
+          "BUCKETED" : 1628.8534141611422
+        }
+      }, {
+        "tickets" : 64,
+        "workers" : 200,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1621.8491681878047,
+          "BUCKETED" : 3327.4477139327014
+        }
+      }, {
+        "tickets" : 64,
+        "workers" : 500,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1668.381523996851,
+          "BUCKETED" : 5056.445010277194
+        }
+      }, {
+        "tickets" : 64,
+        "workers" : 1000,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1461.6047453531414,
+          "BUCKETED" : 6468.2999118206135
+        }
+      }, {
+        "tickets" : 128,
+        "workers" : 100,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1811.0620034215665,
+          "BUCKETED" : 1660.9093054745508
+        }
+      }, {
+        "tickets" : 128,
+        "workers" : 200,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 2186.4718347638027,
+          "BUCKETED" : 3320.4335129516558
+        }
+      }, {
+        "tickets" : 128,
+        "workers" : 500,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1762.869964405046,
+          "BUCKETED" : 6494.700487559617
+        }
+      }, {
+        "tickets" : 128,
+        "workers" : 1000,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1440.813283247414,
+          "BUCKETED" : 6226.983243182959
+        }
+      }, {
+        "tickets" : 256,
+        "workers" : 100,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1783.469763131379,
+          "BUCKETED" : 1628.8467154501755
+        }
+      }, {
+        "tickets" : 256,
+        "workers" : 200,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1549.3688492285441,
+          "BUCKETED" : 3322.821754354423
+        }
+      }, {
+        "tickets" : 256,
+        "workers" : 500,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1685.2389595707125,
+          "BUCKETED" : 6446.542865740156
+        }
+      }, {
+        "tickets" : 256,
+        "workers" : 1000,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1330.7306763788629,
+          "BUCKETED" : 6336.740516851524
+        }
+      }, {
+        "tickets" : 512,
+        "workers" : 100,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1814.1990770642683,
+          "BUCKETED" : 1644.2089670419814
+        }
+      }, {
+        "tickets" : 512,
+        "workers" : 200,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1763.515679855674,
+          "BUCKETED" : 3328.3678025811732
+        }
+      }, {
+        "tickets" : 512,
+        "workers" : 500,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1530.3151110455763,
+          "BUCKETED" : 6360.989944619238
+        }
+      }, {
+        "tickets" : 512,
+        "workers" : 1000,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1524.521092629874,
+          "BUCKETED" : 6257.3483605178635
+        }
+      } ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+/tmp/
+
+# Préférences locales Claude Code, perso et machine-spécifiques
+.claude/settings.local.json
+
+# Snapshots horodatés des benchs (on ne versionne que results-latest.md)
+talk-assets/benchmarks/results-2*.md

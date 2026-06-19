@@ -1,0 +1,118 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-05T18:55:43.263227",
+    "suffix" : "local",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "repeats" : 2,
+      "warmup_seconds" : 2,
+      "pause_seconds" : 2
+    }
+  },
+  "benchmarks" : {
+    "bench-24-internal-queue" : {
+      "name" : "Queue interne étendue (SORTED / BUCKETED / IQ-1F / IQ-AUTO)",
+      "params" : {
+        "jobs_per_run" : 100000,
+        "duration_sec" : 5,
+        "fetch_size" : 50,
+        "buckets_k" : 32,
+        "workers_per_fetcher" : 50,
+        "warmup_sec" : 2,
+        "repeats" : 2
+      },
+      "series" : [ {
+        "workers" : 10,
+        "fetchers_auto" : 1,
+        "throughput" : {
+          "SORTED" : 2546.392227741645,
+          "BUCKETED_32" : 3101.4344294145185,
+          "IQ_1F" : 5990.759596466186,
+          "IQ_AUTO" : 6093.471413934506
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 4.420536369836058,
+          "BUCKETED_32" : 0.09605785525776706,
+          "IQ_1F" : 0.0,
+          "IQ_AUTO" : 0.0
+        }
+      }, {
+        "workers" : 50,
+        "fetchers_auto" : 1,
+        "throughput" : {
+          "SORTED" : 3823.0411226128663,
+          "BUCKETED_32" : 6936.636591306165,
+          "IQ_1F" : 9067.035169150378,
+          "IQ_AUTO" : 9026.851019081438
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 10.329349346578958,
+          "BUCKETED_32" : 0.19620667330292146,
+          "IQ_1F" : 0.0,
+          "IQ_AUTO" : 0.0
+        }
+      }, {
+        "workers" : 100,
+        "fetchers_auto" : 2,
+        "throughput" : {
+          "SORTED" : 2524.1061002208953,
+          "BUCKETED_32" : 7507.616589886562,
+          "IQ_1F" : 8618.357337731697,
+          "IQ_AUTO" : 10360.771591429715
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 14.89953002583999,
+          "BUCKETED_32" : 0.28082465813409635,
+          "IQ_1F" : 0.0,
+          "IQ_AUTO" : 0.7459870380422602
+        }
+      }, {
+        "workers" : 200,
+        "fetchers_auto" : 4,
+        "throughput" : {
+          "SORTED" : 2356.5181980561056,
+          "BUCKETED_32" : 8001.441126756531,
+          "IQ_1F" : 8275.256001426535,
+          "IQ_AUTO" : 9548.960085553403
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 15.565334519269253,
+          "BUCKETED_32" : 0.26260544949437237,
+          "IQ_1F" : 0.0,
+          "IQ_AUTO" : 1.7085015546440463
+        }
+      }, {
+        "workers" : 500,
+        "fetchers_auto" : 10,
+        "throughput" : {
+          "SORTED" : 2282.482044457417,
+          "BUCKETED_32" : 7291.398501725486,
+          "IQ_1F" : 7985.864626380965,
+          "IQ_AUTO" : 9464.73949019691
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 15.131765300388338,
+          "BUCKETED_32" : 0.27573617307036025,
+          "IQ_1F" : 0.0,
+          "IQ_AUTO" : 1.982719522903488
+        }
+      }, {
+        "workers" : 1000,
+        "fetchers_auto" : 20,
+        "throughput" : {
+          "SORTED" : 2241.5902475950666,
+          "BUCKETED_32" : 7667.369533152107,
+          "IQ_1F" : 7575.1317820301465,
+          "IQ_AUTO" : 9413.617080672604
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 14.970404465323025,
+          "BUCKETED_32" : 0.27754759743875257,
+          "IQ_1F" : 0.0,
+          "IQ_AUTO" : 1.5677549724363435
+        }
+      } ]
+    }
+  }
+}

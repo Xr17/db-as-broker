@@ -1,0 +1,274 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T18:52:38.331480",
+    "suffix" : "local-process-split",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "pause_seconds" : 3,
+      "repeats" : 3,
+      "warmup_seconds" : 5
+    }
+  },
+  "benchmarks" : {
+    "bench-19-process-split" : {
+      "name" : "Process CPU split mongod vs JVM (BUCKETED K=32, 1000w × 100ms)",
+      "params" : {
+        "workers" : 1000,
+        "job_duration_ms" : 100,
+        "buckets_k" : 32,
+        "run_seconds" : 30,
+        "host_cores" : 14
+      },
+      "samples" : [ {
+        "t_s" : 1,
+        "mongod_cpu_pct" : 420.81,
+        "mongod_mem_mb" : 3428,
+        "jvm_cpu_pct" : 0.0,
+        "sys_cpu_pct" : 0.0,
+        "throughput_rolling" : 4175.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 2,
+        "mongod_cpu_pct" : 420.88,
+        "mongod_mem_mb" : 3589,
+        "jvm_cpu_pct" : 32.67458750085984,
+        "sys_cpu_pct" : 749.2109038737447,
+        "throughput_rolling" : 2811.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 4,
+        "mongod_cpu_pct" : 423.47,
+        "mongod_mem_mb" : 3446,
+        "jvm_cpu_pct" : 31.05030465058133,
+        "sys_cpu_pct" : 633.6683417085426,
+        "throughput_rolling" : 2744.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 6,
+        "mongod_cpu_pct" : 426.41,
+        "mongod_mem_mb" : 3446,
+        "jvm_cpu_pct" : 30.621644543618068,
+        "sys_cpu_pct" : 606.9683908045977,
+        "throughput_rolling" : 2620.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 8,
+        "mongod_cpu_pct" : 422.68,
+        "mongod_mem_mb" : 3593,
+        "jvm_cpu_pct" : 31.029249757752304,
+        "sys_cpu_pct" : 566.6307857911734,
+        "throughput_rolling" : 2605.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 10,
+        "mongod_cpu_pct" : 424.58,
+        "mongod_mem_mb" : 3450,
+        "jvm_cpu_pct" : 29.7706609931088,
+        "sys_cpu_pct" : 591.3012221423436,
+        "throughput_rolling" : 2536.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 12,
+        "mongod_cpu_pct" : 426.75,
+        "mongod_mem_mb" : 3449,
+        "jvm_cpu_pct" : 30.65377748730742,
+        "sys_cpu_pct" : 562.9124820659972,
+        "throughput_rolling" : 2644.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 14,
+        "mongod_cpu_pct" : 424.94,
+        "mongod_mem_mb" : 3596,
+        "jvm_cpu_pct" : 37.74812004944692,
+        "sys_cpu_pct" : 590.3735632183908,
+        "throughput_rolling" : 3417.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 16,
+        "mongod_cpu_pct" : 427.34,
+        "mongod_mem_mb" : 3451,
+        "jvm_cpu_pct" : 40.052965531539115,
+        "sys_cpu_pct" : 608.9798850574713,
+        "throughput_rolling" : 3681.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 18,
+        "mongod_cpu_pct" : 429.0,
+        "mongod_mem_mb" : 3450,
+        "jvm_cpu_pct" : 40.629807077013325,
+        "sys_cpu_pct" : 620.6599713055954,
+        "throughput_rolling" : 3729.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 20,
+        "mongod_cpu_pct" : 427.09,
+        "mongod_mem_mb" : 3597,
+        "jvm_cpu_pct" : 34.9658781186143,
+        "sys_cpu_pct" : 567.8391959798996,
+        "throughput_rolling" : 3043.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 22,
+        "mongod_cpu_pct" : 438.84,
+        "mongod_mem_mb" : 3450,
+        "jvm_cpu_pct" : 35.2920188345558,
+        "sys_cpu_pct" : 570.2586206896552,
+        "throughput_rolling" : 3170.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 24,
+        "mongod_cpu_pct" : 421.97,
+        "mongod_mem_mb" : 3450,
+        "jvm_cpu_pct" : 29.784786008277575,
+        "sys_cpu_pct" : 578.0645161290322,
+        "throughput_rolling" : 2520.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 26,
+        "mongod_cpu_pct" : 423.23,
+        "mongod_mem_mb" : 3598,
+        "jvm_cpu_pct" : 22.997983746075896,
+        "sys_cpu_pct" : 713.0747126436783,
+        "throughput_rolling" : 1954.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 28,
+        "mongod_cpu_pct" : 364.96,
+        "mongod_mem_mb" : 3450,
+        "jvm_cpu_pct" : 33.51738894500307,
+        "sys_cpu_pct" : 642.713567839196,
+        "throughput_rolling" : 3542.0,
+        "mode" : "SORTED"
+      }, {
+        "t_s" : 1,
+        "mongod_cpu_pct" : 422.39,
+        "mongod_mem_mb" : 3493,
+        "jvm_cpu_pct" : 40.925909952818735,
+        "sys_cpu_pct" : 474.82348294079895,
+        "throughput_rolling" : 12297.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 2,
+        "mongod_cpu_pct" : 419.86,
+        "mongod_mem_mb" : 3496,
+        "jvm_cpu_pct" : 90.8062560082453,
+        "sys_cpu_pct" : 783.8383838383838,
+        "throughput_rolling" : 10335.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 4,
+        "mongod_cpu_pct" : 422.8,
+        "mongod_mem_mb" : 3497,
+        "jvm_cpu_pct" : 104.46974984863357,
+        "sys_cpu_pct" : 838.3809179616914,
+        "throughput_rolling" : 12207.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 6,
+        "mongod_cpu_pct" : 428.16,
+        "mongod_mem_mb" : 3497,
+        "jvm_cpu_pct" : 90.63924302340413,
+        "sys_cpu_pct" : 827.8260869565217,
+        "throughput_rolling" : 10421.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 8,
+        "mongod_cpu_pct" : 423.59,
+        "mongod_mem_mb" : 3497,
+        "jvm_cpu_pct" : 73.69096300219074,
+        "sys_cpu_pct" : 751.5895953757225,
+        "throughput_rolling" : 8121.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 10,
+        "mongod_cpu_pct" : 409.88,
+        "mongod_mem_mb" : 3497,
+        "jvm_cpu_pct" : 79.8291757319266,
+        "sys_cpu_pct" : 817.3788150807899,
+        "throughput_rolling" : 9109.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 12,
+        "mongod_cpu_pct" : 423.26,
+        "mongod_mem_mb" : 3499,
+        "jvm_cpu_pct" : 90.13526516784107,
+        "sys_cpu_pct" : 813.4929270946682,
+        "throughput_rolling" : 10497.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 14,
+        "mongod_cpu_pct" : 414.02,
+        "mongod_mem_mb" : 3506,
+        "jvm_cpu_pct" : 77.89984792786751,
+        "sys_cpu_pct" : 799.4246673858325,
+        "throughput_rolling" : 8863.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 16,
+        "mongod_cpu_pct" : 420.98,
+        "mongod_mem_mb" : 3507,
+        "jvm_cpu_pct" : 86.15328757257821,
+        "sys_cpu_pct" : 842.3257493680028,
+        "throughput_rolling" : 10154.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 18,
+        "mongod_cpu_pct" : 414.19,
+        "mongod_mem_mb" : 3507,
+        "jvm_cpu_pct" : 83.90119140119141,
+        "sys_cpu_pct" : 801.3654329859863,
+        "throughput_rolling" : 9143.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 20,
+        "mongod_cpu_pct" : 413.45,
+        "mongod_mem_mb" : 3508,
+        "jvm_cpu_pct" : 79.49730804220206,
+        "sys_cpu_pct" : 746.7677862044059,
+        "throughput_rolling" : 8439.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 22,
+        "mongod_cpu_pct" : 419.81,
+        "mongod_mem_mb" : 3508,
+        "jvm_cpu_pct" : 77.50757124737919,
+        "sys_cpu_pct" : 804.4700793078588,
+        "throughput_rolling" : 8637.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 24,
+        "mongod_cpu_pct" : 413.55,
+        "mongod_mem_mb" : 3507,
+        "jvm_cpu_pct" : 74.29168399530819,
+        "sys_cpu_pct" : 753.3429187634796,
+        "throughput_rolling" : 8349.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 26,
+        "mongod_cpu_pct" : 415.25,
+        "mongod_mem_mb" : 3507,
+        "jvm_cpu_pct" : 81.22136592932512,
+        "sys_cpu_pct" : 729.9532542250989,
+        "throughput_rolling" : 9335.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 28,
+        "mongod_cpu_pct" : 424.12,
+        "mongod_mem_mb" : 3508,
+        "jvm_cpu_pct" : 90.08776983293234,
+        "sys_cpu_pct" : 738.3561643835617,
+        "throughput_rolling" : 10996.0,
+        "mode" : "BUCKETED"
+      }, {
+        "t_s" : 30,
+        "mongod_cpu_pct" : 0.97,
+        "mongod_mem_mb" : 3508,
+        "jvm_cpu_pct" : 0.730000461021614,
+        "sys_cpu_pct" : 95.09246088193457,
+        "throughput_rolling" : 168.0,
+        "mode" : "BUCKETED"
+      } ]
+    }
+  }
+}

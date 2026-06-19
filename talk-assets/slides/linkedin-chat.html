@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>LinkedIn — faux Slack</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: #1d1d1f;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    /* canvas 1080x1080 — LinkedIn carré optimal */
+    .canvas {
+      width: 1080px;
+      height: 1080px;
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.35);
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+    }
+
+    /* ───── LEFT SIDEBAR (style Slack) ───── */
+    .sidebar {
+      background: #19171d;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 14px;
+    }
+    .ws-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid #2c2a32;
+      margin-bottom: 14px;
+    }
+    .ws-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #0fae74, #5566ff);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 18px;
+    }
+    .ws-name {
+      font-weight: 800;
+      font-size: 17px;
+      flex: 1;
+    }
+    .ws-chev { opacity: .6; font-size: 14px; }
+
+    .channels-title {
+      font-size: 12px;
+      color: #968d97;
+      font-weight: 600;
+      padding: 14px 8px 8px;
+      text-transform: lowercase;
+      letter-spacing: .2px;
+    }
+    .channel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      font-size: 15px;
+      color: #ababad;
+      border-radius: 6px;
+      margin-bottom: 1px;
+    }
+    .channel.active {
+      background: #1164a3;
+      color: #fff;
+      font-weight: 600;
+    }
+    .channel .hash { opacity: .85; }
+
+    /* ───── MAIN AREA ───── */
+    .main {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      min-width: 0;
+    }
+
+    /* channel header */
+    .chan-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 26px;
+      border-bottom: 1px solid #e8e8e8;
+      background: #fff;
+    }
+    .chan-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chan-title .h {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1d1c1d;
+    }
+    .chan-title .hash { color: #696969; font-weight: 600; }
+    .chan-meta {
+      font-size: 14px;
+      color: #696969;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .chan-meta .dot { color: #2bac76; }
+
+    /* messages list */
+    .messages {
+      flex: 1;
+      padding: 28px 32px 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .day-sep {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 8px 0 24px;
+    }
+    .day-sep::before, .day-sep::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #e8e8e8;
+    }
+    .day-sep .lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1d1c1d;
+      background: #fff;
+      padding: 2px 12px;
+      border: 1px solid #e8e8e8;
+      border-radius: 14px;
+    }
+
+    .msg {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 14px;
+      padding: 12px 8px;
+      border-radius: 6px;
+    }
+    .avatar {
+      width: 44px; height: 44px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px;
+      color: #fff;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+    .a1 { background: linear-gradient(135deg, #f0a020, #c96716); }
+    .a2 { background: linear-gradient(135deg, #0fae74, #0a7a51); }
+
+    .msg .meta {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 2px;
+    }
+    .msg .name { font-weight: 800; font-size: 19px; color: #1d1c1d; }
+    .msg .time { font-size: 13px; color: #696969; }
+
+    .msg .text {
+      font-size: 28px;
+      line-height: 1.4;
+      color: #1d1c1d;
+      font-weight: 500;
+    }
+    .msg .text strong { font-weight: 700; }
+    .msg .text em { font-style: italic; font-weight: 600; color: #565856; }
+
+    /* reactions */
+    .reactions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .react {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      background: #f3f4f6;
+      border: 1px solid #e1e3e5;
+      border-radius: 14px;
+      font-size: 14px;
+      color: #1d1c1d;
+      font-weight: 700;
+    }
+    .react.hot {
+      background: #e7f6ee;
+      border-color: #b3e2c8;
+      color: #0c8a5b;
+    }
+
+    /* compose bar */
+    .compose {
+      margin: 22px 32px 28px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #919191;
+      font-size: 16px;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .compose .ico { width: 18px; height: 18px; background: #d1d5db; border-radius: 4px; }
+    .compose span { font-style: italic; }
+
+    /* CTA strip */
+    .cta {
+      padding: 18px 32px 22px;
+      background: linear-gradient(180deg, #f6f7fb 0%, #eceef6 100%);
+      border-top: 1px solid #e8e8e8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .cta .talk-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #19222f;
+      text-align: center;
+    }
+    .cta .green { color: #0fae74; }
+    .cta .indigo { color: #5566ff; }
+    .cta .meta {
+      font-size: 14px;
+      color: #5a6b80;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+    }
+
+    /* hint */
+    .hint {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      color: #fff;
+      font-size: 12px;
+      background: rgba(0,0,0,.6);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: monospace;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hint">Capture 1080×1080 — Cmd+Shift+4 puis espace puis clic sur la carte</div>
+
+  <div class="canvas">
+
+    <!-- ───── SIDEBAR ───── -->
+    <aside class="sidebar">
+      <div class="ws-header">
+        <div class="ws-icon">D</div>
+        <div class="ws-name">Dev Team</div>
+        <div class="ws-chev">▾</div>
+      </div>
+
+      <div class="channels-title">Canaux</div>
+      <div class="channel"><span class="hash">#</span> general</div>
+      <div class="channel"><span class="hash">#</span> random</div>
+      <div class="channel active"><span class="hash">#</span> backend-archi</div>
+      <div class="channel"><span class="hash">#</span> incidents</div>
+      <div class="channel"><span class="hash">#</span> kafka-ops</div>
+      <div class="channel"><span class="hash">#</span> mongodb</div>
+
+      <div class="channels-title">Messages directs</div>
+      <div class="channel">● julien</div>
+      <div class="channel">● sarah</div>
+    </aside>
+
+    <!-- ───── MAIN ───── -->
+    <div class="main">
+
+      <!-- channel header -->
+      <div class="chan-header">
+        <div class="chan-title">
+          <span class="hash">#</span>
+          <span class="h">backend-archi</span>
+        </div>
+        <div class="chan-meta">
+          <span><span class="dot">●</span> 24</span>
+          <span>📌 3</span>
+        </div>
+      </div>
+
+      <!-- messages -->
+      <div class="messages">
+
+        <div class="day-sep">
+          <span class="lbl">Aujourd'hui</span>
+        </div>
+
+        <div class="msg">
+          <div class="avatar a1">S</div>
+          <div>
+            <div class="meta">
+              <span class="name">sarah</span>
+              <span class="time">14:32</span>
+            </div>
+            <div class="text">On va quand même pas utiliser la base de données… <em>si ?</em> 😬</div>
+          </div>
+        </div>
+
+        <div class="msg">
+          <div class="avatar a2">J</div>
+          <div>
+            <div class="meta">
+              <span class="name">julien</span>
+              <span class="time">14:33</span>
+            </div>
+            <div class="text">Et <strong>pourquoi pas</strong> ? 🤔</div>
+            <div class="reactions">
+              <span class="react hot">💡 4</span>
+              <span class="react">👀 7</span>
+              <span class="react">🔥 2</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- compose bar -->
+      <div class="compose">
+        <div class="ico"></div>
+        <span>Envoyer un message à #backend-archi</span>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta">
+        <div class="talk-title">Et si votre <span class="green">base de données</span> était la <span class="indigo">file</span> qu'il vous fallait ?</div>
+        <div class="meta">DevLille 2026 · vendredi</div>
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>

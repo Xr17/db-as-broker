@@ -1,0 +1,164 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-02T22:14:10.483695",
+    "suffix" : "local-capped-scaling-10ms",
+    "machine" : "Mac OS X / 2 CPU / 2048 MB heap",
+    "bench_config" : {
+      "warmup_seconds" : 5,
+      "pause_seconds" : 10,
+      "repeats" : 2
+    }
+  },
+  "benchmarks" : {
+    "bench-1b-throughput-scaling" : {
+      "name" : "Throughput scaling — sans bucket vs avec bucket (K=32)",
+      "params" : {
+        "worker_counts" : [ 1, 10, 25, 50, 100, 150, 200, 250, 300 ],
+        "processing_ms" : 10,
+        "run_duration_sec" : 12,
+        "warmup_sec" : 5,
+        "repeats" : 2,
+        "preload" : 250000,
+        "buckets_k" : 32,
+        "theoretical_msg_s_per_worker" : 100.0
+      },
+      "series" : [ {
+        "workers" : 1,
+        "theoretical_msg_s" : 100.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 50.33009489715366,
+          "BUCKETED_32" : 45.789028674226174
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 19,
+          "BUCKETED_32" : 21
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 26,
+          "BUCKETED_32" : 29
+        }
+      }, {
+        "workers" : 10,
+        "theoretical_msg_s" : 1000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 682.5974146191879,
+          "BUCKETED_32" : 592.0382376079604
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 14,
+          "BUCKETED_32" : 16
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 21,
+          "BUCKETED_32" : 22
+        }
+      }, {
+        "workers" : 25,
+        "theoretical_msg_s" : 2500.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 1845.2833527578005,
+          "BUCKETED_32" : 1491.6010584090795
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 13,
+          "BUCKETED_32" : 16
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 20,
+          "BUCKETED_32" : 21
+        }
+      }, {
+        "workers" : 50,
+        "theoretical_msg_s" : 5000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 3101.299395941892,
+          "BUCKETED_32" : 2928.641762893768
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 13,
+          "BUCKETED_32" : 16
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 54,
+          "BUCKETED_32" : 21
+        }
+      }, {
+        "workers" : 100,
+        "theoretical_msg_s" : 10000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 2376.573569336583,
+          "BUCKETED_32" : 5353.908125595547
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 21,
+          "BUCKETED_32" : 17
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 208,
+          "BUCKETED_32" : 42
+        }
+      }, {
+        "workers" : 150,
+        "theoretical_msg_s" : 15000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 2368.4837957422924,
+          "BUCKETED_32" : 6467.264962129402
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 63,
+          "BUCKETED_32" : 18
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 296,
+          "BUCKETED_32" : 67
+        }
+      }, {
+        "workers" : 200,
+        "theoretical_msg_s" : 20000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 1893.2211817746934,
+          "BUCKETED_32" : 6168.612257359633
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 93,
+          "BUCKETED_32" : 21
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 392,
+          "BUCKETED_32" : 81
+        }
+      }, {
+        "workers" : 250,
+        "theoretical_msg_s" : 25000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 2028.2776059969538,
+          "BUCKETED_32" : 6128.529097198783
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 102,
+          "BUCKETED_32" : 28
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 398,
+          "BUCKETED_32" : 88
+        }
+      }, {
+        "workers" : 300,
+        "theoretical_msg_s" : 30000.0,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 1759.4877314062696,
+          "BUCKETED_32" : 5948.993687339694
+        },
+        "p50_ms" : {
+          "NO_BUCKET" : 149,
+          "BUCKETED_32" : 45
+        },
+        "p99_ms" : {
+          "NO_BUCKET" : 500,
+          "BUCKETED_32" : 103
+        }
+      } ]
+    }
+  }
+}

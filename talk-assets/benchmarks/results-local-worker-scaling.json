@@ -1,0 +1,176 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T17:25:48.234344",
+    "suffix" : "local-worker-scaling",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "repeats" : 3,
+      "warmup_seconds" : 5,
+      "pause_seconds" : 3
+    }
+  },
+  "benchmarks" : {
+    "bench-14-worker-scaling" : {
+      "name" : "Worker scaling — SORTED vs BUCKETED K=32 (job 50ms)",
+      "params" : {
+        "job_duration_ms" : 50,
+        "buckets_k" : 32,
+        "jobs_per_run" : 200000,
+        "run_seconds" : 10,
+        "worker_counts" : [ 1, 10, 25, 50, 100, 150, 200, 300, 500, 1000 ]
+      },
+      "series" : [ {
+        "workers" : 1,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 15.747850206648176,
+          "BUCKETED" : 15.5666817235695
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 0.0,
+          "BUCKETED" : 0.0
+        },
+        "conflicts_delta" : {
+          "SORTED" : 0,
+          "BUCKETED" : 0
+        }
+      }, {
+        "workers" : 10,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 157.69830497161084,
+          "BUCKETED" : 153.92886576290798
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 6.35573874445149,
+          "BUCKETED" : 0.22417153996101363
+        },
+        "conflicts_delta" : {
+          "SORTED" : 10023,
+          "BUCKETED" : 345
+        }
+      }, {
+        "workers" : 25,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 413.6117993498164,
+          "BUCKETED" : 387.59640165148875
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 7.338733075435203,
+          "BUCKETED" : 0.2693498452012384
+        },
+        "conflicts_delta" : {
+          "SORTED" : 30353,
+          "BUCKETED" : 1044
+        }
+      }, {
+        "workers" : 50,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 848.8690539594809,
+          "BUCKETED" : 779.5188264649499
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 7.47449640711509,
+          "BUCKETED" : 0.3439384220654266
+        },
+        "conflicts_delta" : {
+          "SORTED" : 63451,
+          "BUCKETED" : 2681
+        }
+      }, {
+        "workers" : 100,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1791.9360367725717,
+          "BUCKETED" : 1652.529002975625
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 5.515318935208438,
+          "BUCKETED" : 0.3003328290468986
+        },
+        "conflicts_delta" : {
+          "SORTED" : 98829,
+          "BUCKETED" : 4963
+        }
+      }, {
+        "workers" : 150,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1755.3267842628586,
+          "BUCKETED" : 2494.4006264814334
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 10.495641770637498,
+          "BUCKETED" : 0.27068633739576653
+        },
+        "conflicts_delta" : {
+          "SORTED" : 184230,
+          "BUCKETED" : 6752
+        }
+      }, {
+        "workers" : 200,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1451.5543905665859,
+          "BUCKETED" : 3330.515543441837
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 14.268531275833563,
+          "BUCKETED" : 0.2705900015012761
+        },
+        "conflicts_delta" : {
+          "SORTED" : 207122,
+          "BUCKETED" : 9012
+        }
+      }, {
+        "workers" : 300,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1546.8859818525257,
+          "BUCKETED" : 5038.0669765899665
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 15.387420001292908,
+          "BUCKETED" : 0.26317460947579446
+        },
+        "conflicts_delta" : {
+          "SORTED" : 238028,
+          "BUCKETED" : 13259
+        }
+      }, {
+        "workers" : 500,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1619.3985189737766,
+          "BUCKETED" : 6462.604301938088
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 15.952389773990367,
+          "BUCKETED" : 0.25061120911088414
+        },
+        "conflicts_delta" : {
+          "SORTED" : 258333,
+          "BUCKETED" : 16196
+        }
+      }, {
+        "workers" : 1000,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : {
+          "SORTED" : 1861.2011558181455,
+          "BUCKETED" : 6338.736811487411
+        },
+        "conflicts_per_op" : {
+          "SORTED" : 15.38356973995272,
+          "BUCKETED" : 0.23828229763200656
+        },
+        "conflicts_delta" : {
+          "SORTED" : 286319,
+          "BUCKETED" : 15104
+        }
+      } ]
+    }
+  }
+}

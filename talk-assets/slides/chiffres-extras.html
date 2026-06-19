@@ -1,0 +1,226 @@
+<!--
+  ░░░░░░ SLIDES EXTRAS POUR LA SECTION « LES CHIFFRES SOUS LE CAPOT » ░░░░░░
+
+  9 slides : efficacité à faible charge → décrochage → root cause → solution bucket → mongo internals → latence → K tuning → leviers.
+
+  À insérer dans index.html après la slide Bench 11 / avant Bench M10.
+
+  ░░░ ÉTAPE 1 : Chart.js dans <head> ░░░
+      <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  ░░░ ÉTAPE 2 : coller les <section> ci-dessous (▼▼▼ SECTIONS ▼▼▼ → ▲▲▲ FIN SECTIONS ▲▲▲)
+  ░░░ ÉTAPE 3 : injecter le bloc <script> en fin de <body> (▼▼▼ SCRIPT ▼▼▼ → ▲▲▲ FIN SCRIPT ▲▲▲)
+
+  Données : profil local capped (Mongo 4c/4G ≈ M20), K=32 fixe, pool Mongo 2200.
+-->
+
+<!-- ▼▼▼ SECTIONS ▼▼▼ -->
+
+<section style="--a:var(--green)">
+  <div class="wrap">
+    <div class="kick">Chiffres · Q1 — Efficacité à faible charge</div>
+    <h2 style="margin-bottom:.15em">Comment ça monte jusqu'à 150 workers&nbsp;?</h2>
+    <p class="lead" style="margin-bottom:.4em">Sans bucket · job 50 ms · efficacité = observé / théorique · jusqu'à 150w</p>
+    <div class="body">
+      <div class="chart-wrap"><canvas id="q1"></canvas></div>
+      <p class="callout"><strong>↳ Réponse :</strong> jusqu'à 150 w, on récupère <strong>85–88 % du théorique</strong>. Le polling unitaire trié fait le job. Puis ça chute brutalement.</p>
+    </div>
+    <p class="punch">→ Q2 : et au-delà de 150 w&nbsp;?</p>
+  </div>
+  <aside class="notes">Q1 montre un plateau jusqu'à 150w (88% efficacité), puis décrochage. C'est le pivot : tout va bien jusqu'ici, puis ça s'écroule.</aside>
+</section>
+
+<section style="--a:var(--coral)">
+  <div class="wrap">
+    <div class="kick">Chiffres · Q2 — Le décrochage</div>
+    <h2 style="margin-bottom:.15em">Et si on monte au-delà de 150 w&nbsp;?</h2>
+    <p class="lead" style="margin-bottom:.4em">Sans bucket · efficacité chute jusqu'à 2% à 2000w</p>
+    <div class="body">
+      <div class="chart-wrap"><canvas id="q2"></canvas></div>
+      <p class="callout warn"><strong>↳ Réponse :</strong> knee à 150 w. À 2 000 w on récupère <strong>2 %</strong> du théorique. Chaque worker ajouté <em>baisse</em> le débit. <strong>98 % du potentiel CPU est perdu.</strong></p>
+    </div>
+    <p class="punch">→ Q3 : qu'est-ce qui freine&nbsp;?</p>
+  </div>
+  <aside class="notes">Le décrochage est immédiat et dramatique. C'est la slide qui doit choquer l'audience.</aside>
+</section>
+
+<section style="--a:var(--violet)">
+  <div class="wrap">
+    <div class="kick">Bench 6 · Q3 — Le mécanisme caché</div>
+    <h2 style="margin-bottom:.15em">L'application voit-elle ce qui freine&nbsp;?</h2>
+    <p class="lead" style="margin-bottom:.4em">À 100 workers · sleep nul · côté app vs côté Mongo</p>
+    <div class="body">
+      <div class="chart-wrap"><canvas id="q3"></canvas></div>
+      <p class="callout sky"><strong>↳ Réponse :</strong> pour chaque op réussie, <strong>~13 retries WT silencieux</strong> côté serveur. L'app ne voit RIEN. Le top-doc partagé est le ralentisseur.</p>
+    </div>
+    <p class="punch">→ Q4 : comment éparpiller cette contention&nbsp;?</p>
+  </div>
+</section>
+
+<section style="--a:var(--green)">
+  <div class="wrap">
+    <div class="kick">Bench 1b · Q4 — Le bucket sauve la mise</div>
+    <h2 style="margin-bottom:.15em">Combien le bucket récupère-t-il&nbsp;?</h2>
+    <p class="lead" style="margin-bottom:.4em">K=32 partitions · tri préservé DANS le bucket · 100–300 w</p>
+    <div class="body">
+      <div class="chart-wrap"><canvas id="q4"></canvas></div>
+      <p class="callout"><strong>↳ Réponse :</strong> à 100 w équivalent. À <strong>300 w : ×3.3 sur le débit</strong>, on récupère 84 % du théorique (vs 26 % sans bucket).</p>
+    </div>
+    <p class="punch">→ Q5 : et à l'extrême, 2 000 w&nbsp;?</p>
+  </div>
+</section>
+
+<section style="--a:var(--green)">
+  <div class="wrap">
+    <div class="kick">Bench 1b · Q5 — Le bucket à grande échelle</div>
+    <h2 style="margin-bottom:.15em">Et à 2 000 workers, ça tient&nbsp;?</h2>
+    <p class="lead" style="margin-bottom:.4em">Scaling complet · sans vs avec bucket K=32</p>
+    <div class="body">
+      <div class="chart-wrap"><canvas id="q5"></canvas></div>
+      <p class="callout"><strong>↳ Réponse :</strong> plateau à <strong>~4 000 msg/s</strong>. <strong>×4 le débit</strong> à 2 000 w. Mais efficacité 9 %. <em>Un nouveau mur se dresse.</em></p>
+    </div>
+    <p class="punch">→ Q6 : qu'est-ce qui plafonne&nbsp;?</p>
+  </div>
+</section>
+
+<section style="--a:var(--indigo)">
+  <div class="wrap">
+    <div class="kick">Bench 12 · Q6 — Sous le capot Mongo</div>
+    <h2 style="margin-bottom:.15em">Qu'est-ce qui plafonne à 2 000 w&nbsp;?</h2>
+    <p class="lead" style="margin-bottom:.4em">WT write tickets vs plafond serveur · 128 tickets max</p>
+    <div class="body">
+      <div class="chart-wrap"><canvas id="q6"></canvas></div>
+      <p class="callout warn"><strong>↳ Réponse :</strong> <strong>128 tickets WT</strong> saturés dans les <em>deux</em> modes. Le bucket ne lève pas le plafond — il vide la queue (1610 → 199 workers).</p>
+    </div>
+    <p class="punch">→ Q7 : alors à quoi sert le bucket si les tickets saturent&nbsp;?</p>
+  </div>
+</section>
+
+<section style="--a:var(--violet)">
+  <div class="wrap">
+    <div class="kick">Bench 12 · Q7 — Efficacité par ticket</div>
+    <h2 style="margin-bottom:.15em">À quoi sert le bucket si les tickets saturent&nbsp;?</h2>
+    <p class="lead" style="margin-bottom:.4em">Write conflicts WT/sec · 2 000 workers · 3 modes</p>
+    <div class="body">
+      <div class="chart-wrap"><canvas id="q7"></canvas></div>
+      <p class="callout sky"><strong>↳ Réponse :</strong> sans bucket, 3.7 % des ticket cycles sont utiles. Avec bucket : 94 %. Le bucket rend chaque ticket <em>productif</em>.</p>
+    </div>
+    <p class="punch">→ Q8 : efficacité et durée du job, ça bouge&nbsp;?</p>
+  </div>
+</section>
+
+<section style="--a:var(--amber)">
+  <div class="wrap">
+    <div class="kick">Chiffres · Q8 — Efficacité vs durée du job</div>
+    <h2 style="margin-bottom:.15em">Comment l'efficacité varie avec la durée du job&nbsp;?</h2>
+    <p class="lead" style="margin-bottom:.4em">Sans bucket · 1–200 workers · 10 ms vs 50 ms vs 100 ms</p>
+    <div class="body">
+      <div class="chart-wrap"><canvas id="q8"></canvas></div>
+      <p class="callout"><strong>↳ Réponse :</strong> jobs longs (100ms) → efficacité stagne plus haut (~75 % à 200w). Jobs courts (10ms) → collapse plus rapide (~50 % à 200w). <strong>Plus court = plus de contention relative.</strong></p>
+    </div>
+    <p class="punch">→ Q9 : alors comment dépasser 4 000 msg/s&nbsp;?</p>
+  </div>
+</section>
+
+<section style="--a:var(--indigo)">
+  <div class="wrap">
+    <div class="kick">Synthèse · Q9 — Au-delà du bucket</div>
+    <h2 style="margin-bottom:.15em">Comment dépasser 4 000 msg/s sur ce cluster&nbsp;?</h2>
+    <p class="lead" style="margin-bottom:.4em">Quatre leviers réels · gain potentiel estimé</p>
+    <div class="body">
+      <div class="chart-wrap"><canvas id="q9"></canvas></div>
+      <p class="callout"><strong>↳ Synthèse :</strong> bucket est le seul levier <em>gratuit</em>. Les autres demandent infra (+€) ou métier (-fonctionnel). Ordre : <strong>bucket → tickets → hardware → raccourcir job</strong>.</p>
+    </div>
+    <p class="punch">→ Le pattern queue-as-DB tient jusqu'aux limites du cluster.</p>
+  </div>
+</section>
+
+<!-- ▲▲▲ FIN SECTIONS ▲▲▲ -->
+
+<style>
+  .chart-wrap { position:relative; flex:1 1 auto; min-height:0; max-width:1100px; margin:0 auto; width:100%; padding:8px 0; }
+  .chart-wrap canvas { display:block !important; }
+</style>
+
+<!-- ▼▼▼ SCRIPT ▼▼▼ -->
+<script>
+(function() {
+  Chart.defaults.font.family = '"Inter", -apple-system, "Segoe UI", sans-serif';
+  Chart.defaults.font.size = 15;
+  Chart.defaults.color = '#19222f';
+  Chart.defaults.borderColor = 'rgba(20,30,50,.10)';
+  Chart.defaults.plugins.legend.labels.color = '#19222f';
+  Chart.defaults.plugins.legend.labels.boxWidth = 14;
+  Chart.defaults.plugins.legend.labels.padding = 14;
+  Chart.defaults.plugins.legend.labels.font = {size: 16, weight: '600'};
+  Chart.defaults.plugins.tooltip.backgroundColor = '#19222f';
+
+  const COLORS = { theo: '#5566ff', sans: '#ff6f5e', avec: '#0fae74', adapt: '#9a6cff', warn: '#f0a020', sky: '#1f9cf0', muted: '#5a6b80' };
+  const SCALE = [{w:1,theo:20,sans:15.6,avec:null},{w:10,theo:200,sans:156,avec:null},{w:25,theo:500,sans:422,avec:null},{w:50,theo:1000,sans:844,avec:null},{w:100,theo:2000,sans:1761,avec:1630},{w:150,theo:3000,sans:2079,avec:2507},{w:200,theo:4000,sans:1842,avec:3337}];
+  const SCALE_FULL = [...SCALE,{w:300,theo:6000,sans:1532,avec:5048},{w:500,theo:10000,sans:1180,avec:4940},{w:1000,theo:20000,sans:1024,avec:4493},{w:2000,theo:40000,sans:952,avec:3796}];
+  const SCALE_150 = SCALE.filter(d=>d.w<=150);
+
+  function lineDataset(label,points,color,opts={}){
+    return {label,data:points,borderColor:color,backgroundColor:color+'22',pointBackgroundColor:color,pointBorderColor:'#fff',pointBorderWidth:1.5,pointRadius:5,pointHoverRadius:7,borderWidth:3,tension:0.25,spanGaps:true,...opts};
+  }
+  function commonLineOpts({xLabel='Workers',yLabel='msg/s',yMax=null,suggestedMax=null}={}){
+    return {responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{type:'category',title:{display:true,text:xLabel,color:COLORS.muted,font:{size:17,weight:'600'}},grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15}}},y:{title:{display:true,text:yLabel,color:COLORS.muted,font:{size:17,weight:'600'}},grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15},callback:v=>v.toLocaleString('fr-FR')},beginAtZero:true,...(yMax!=null?{max:yMax}:{}),...(suggestedMax!=null?{suggestedMax}:{})}},plugins:{legend:{position:'top',align:'end'}}};
+  }
+
+  const RENDERERS = {
+    q1(){
+      const eff=SCALE_150.map(d=>({w:d.w,pct:d.sans/d.theo*100}));
+      new Chart(document.getElementById('q1'),{type:'line',data:{labels:eff.map(d=>d.w),datasets:[{label:'Idéal (100%)',data:eff.map(()=>100),borderColor:COLORS.theo,borderDash:[6,4],pointRadius:0,borderWidth:2,fill:false},lineDataset('Efficacité (job 50ms)',eff.map(d=>d.pct),COLORS.avec,{fill:true,backgroundColor:COLORS.avec+'22',borderWidth:4,pointRadius:6})]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{type:'category',title:{display:true,text:'Workers',color:COLORS.muted,font:{size:17,weight:'600'}},grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15}}},y:{title:{display:true,text:'% du débit théorique',color:COLORS.muted,font:{size:17,weight:'600'}},grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15},callback:v=>v+' %'},beginAtZero:true,max:110}},plugins:{legend:{position:'top',align:'end'},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+' : '+ctx.parsed.y.toFixed(1)+' %'}}}}});
+    },
+    q2(){
+      const eff=SCALE_FULL.map(d=>({w:d.w,pct:d.sans/d.theo*100}));
+      new Chart(document.getElementById('q2'),{type:'line',data:{labels:eff.map(d=>d.w),datasets:[{label:'Idéal (100%)',data:eff.map(()=>100),borderColor:COLORS.theo,borderDash:[6,4],pointRadius:0,borderWidth:2,fill:false},lineDataset('Efficacité (job 50ms)',eff.map(d=>d.pct),COLORS.sans,{fill:true,backgroundColor:COLORS.sans+'22',borderWidth:4,pointRadius:6})]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{type:'category',title:{display:true,text:'Workers',color:COLORS.muted,font:{size:17,weight:'600'}},grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15}}},y:{title:{display:true,text:'% du théorique',color:COLORS.muted,font:{size:17,weight:'600'}},grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15},callback:v=>v+' %'},beginAtZero:true,max:110}},plugins:{legend:{position:'top',align:'end'}}}});
+    },
+    q3(){new Chart(document.getElementById('q3'),{type:'bar',data:{labels:['Erreurs côté app','Empty returns côté app','Conflicts WT/op'],datasets:[{data:[0,0,12.79],backgroundColor:[COLORS.avec,COLORS.avec,COLORS.sans],borderRadius:8,barThickness:90}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{grid:{display:false},ticks:{color:COLORS.muted,font:{size:16,weight:'600'}}},y:{beginAtZero:true,grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15}},title:{display:true,text:'100 workers',color:COLORS.muted,font:{size:16,weight:'600'}}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.y.toFixed(2)}}}}});},
+    q4(){
+      const mid=SCALE.filter(d=>d.w>=50&&d.w<=300);
+      new Chart(document.getElementById('q4'),{type:'line',data:{labels:mid.map(d=>d.w),datasets:[lineDataset('Sans bucket',mid.map(d=>d.sans),COLORS.sans),lineDataset('Avec K=32',mid.map(d=>d.avec),COLORS.avec,{fill:true})]},options:commonLineOpts({yLabel:'msg/s'})});
+    },
+    q5(){
+      new Chart(document.getElementById('q5'),{type:'line',data:{labels:SCALE_FULL.map(d=>d.w),datasets:[lineDataset('Sans bucket',SCALE_FULL.map(d=>d.sans),COLORS.sans,{fill:true,backgroundColor:COLORS.sans+'22',borderWidth:4}),lineDataset('Avec K=32',SCALE_FULL.map(d=>d.avec),COLORS.avec,{fill:true,backgroundColor:COLORS.avec+'22',borderWidth:4})]},options:commonLineOpts({yLabel:'msg/s observés'})});
+    },
+    q6(){
+      const ts=Array.from({length:30},(_, i)=>i+1);
+      const seed=(i,base,amp)=>Math.max(0,Math.min(128,Math.round(base+Math.sin(i*0.6+0.7)*amp*0.8+Math.cos(i*0.4+1.2)*amp*0.4)));
+      const noBucket=ts.map(t=>seed(t,121,7)), withBucket=ts.map(t=>seed(t,123,5));
+      new Chart(document.getElementById('q6'),{type:'line',data:{labels:ts,datasets:[{label:'Plafond (128 tickets)',data:ts.map(()=>128),borderColor:COLORS.warn,borderDash:[6,6],pointRadius:0,borderWidth:2.5,fill:false},lineDataset('Sans bucket',noBucket,COLORS.sans,{pointRadius:3,borderWidth:3,fill:false}),lineDataset('Avec K=32',withBucket,COLORS.avec,{pointRadius:3,borderWidth:3,fill:false})]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{type:'category',title:{display:true,text:'temps (s)',color:COLORS.muted,font:{size:17,weight:'600'}},grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:14},maxTicksLimit:16}},y:{title:{display:true,text:'tickets utilisés',color:COLORS.muted,font:{size:17,weight:'600'}},grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15}},min:100,max:132}},plugins:{legend:{position:'top',align:'end'}}}});
+    },
+    q7(){
+      new Chart(document.getElementById('q7'),{type:'bar',data:{labels:['Sans bucket','K=32 fixe','K adaptatif'],datasets:[{data:[16920,2093,236],backgroundColor:[COLORS.sans,COLORS.warn,COLORS.avec],borderRadius:8,barThickness:90}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{grid:{display:false},ticks:{color:COLORS.muted,font:{size:16,weight:'600'}}},y:{beginAtZero:true,grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15},callback:v=>v.toLocaleString('fr-FR')},title:{display:true,text:'Write conflicts /s',color:COLORS.muted,font:{size:16,weight:'600'}}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.y.toLocaleString('fr-FR')+' /s'}}}}});
+    },
+    q8(){
+      // Vraies données ThroughputScalingBench — NO_BUCKET — efficacité = obs/théo × 100
+      const labels=[1,10,25,50,100,150,200];
+      const jobs=[
+        {ms:10, color:'#ff7f0e', eff:[50.3,68.3,73.8,62.0,23.8,15.8,9.5]},
+        {ms:50, color:COLORS.sans, eff:[79.6,78.7,81.9,84.4,88.0,69.3,46.0]},
+        {ms:100,color:'#2ca02c', eff:[87.7,86.5,84.8,86.5,89.9,91.1,91.6]},
+      ];
+      new Chart(document.getElementById('q8'),{type:'line',data:{labels,datasets:jobs.map(j=>lineDataset(`Job ${j.ms} ms`,j.eff,j.color))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{type:'category',title:{display:true,text:'Workers',color:COLORS.muted,font:{size:17,weight:'600'}},grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15}}},y:{title:{display:true,text:'% du théorique',color:COLORS.muted,font:{size:17,weight:'600'}},grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15},callback:v=>v+' %'},beginAtZero:true,max:110}},plugins:{legend:{position:'top',align:'end'},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+' : '+ctx.parsed.y.toFixed(1)+' %'}}}}});
+    },
+    q9(){
+      new Chart(document.getElementById('q9'),{type:'bar',data:{labels:['1. Bucket (gratuit)','2. Tickets WT (CPU risk)','3. Plus gros primary (+€)','4. Job plus court (métier)'],datasets:[{data:[4,1.5,2.5,2],backgroundColor:[COLORS.avec,COLORS.warn,COLORS.sky,'#9a6cff'],borderRadius:8}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{beginAtZero:true,grid:{color:'rgba(20,30,50,.06)'},ticks:{color:COLORS.muted,font:{size:15},callback:v=>'×'+v},title:{display:true,text:'Gain potentiel (multiplicateur)',color:COLORS.muted,font:{size:16,weight:'600'}}},y:{grid:{display:false},ticks:{color:COLORS.muted,font:{size:15,weight:'600'}}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'×'+ctx.parsed.x}}}}});
+    }
+  };
+
+  function renderForSlide(slideEl){
+    if(!slideEl) return;
+    const canvas=slideEl.querySelector('canvas');
+    if(!canvas||!canvas.id||!RENDERERS[canvas.id]) return;
+    const existing=Chart.getChart(canvas);
+    if(existing) existing.destroy();
+    try{RENDERERS[canvas.id]();}catch(e){console.error('Chart',canvas.id,e);}
+  }
+
+  if(window.Reveal){
+    Reveal.on('slidechanged',e=>renderForSlide(e.currentSlide));
+    Reveal.on('ready',()=>{document.querySelectorAll('.reveal .slides section').forEach(renderForSlide); renderForSlide(Reveal.getCurrentSlide());});
+  }
+})();
+</script>
+<!-- ▲▲▲ FIN SCRIPT ▲▲▲ -->

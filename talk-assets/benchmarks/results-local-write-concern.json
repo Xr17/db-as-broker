@@ -1,0 +1,51 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T18:44:53.634916",
+    "suffix" : "local-write-concern",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "warmup_seconds" : 5,
+      "pause_seconds" : 3,
+      "repeats" : 3
+    }
+  },
+  "benchmarks" : {
+    "bench-18-write-concern" : {
+      "name" : "Write concern + journal sweep (BUCKETED K=32, 1000w × 100ms)",
+      "params" : {
+        "workers" : 1000,
+        "job_duration_ms" : 100,
+        "buckets_k" : 32,
+        "run_seconds" : 15,
+        "pool_size" : 200
+      },
+      "series" : [ {
+        "write_concern" : "w=majority, j=true (défaut)",
+        "throughput_msg_s" : 4790.892992177992,
+        "lock_latency_median_ms" : 40.15725,
+        "done_latency_median_ms" : 64.863792
+      }, {
+        "write_concern" : "w=majority, j=false",
+        "throughput_msg_s" : 925.2971362645281,
+        "lock_latency_median_ms" : 424.056625,
+        "done_latency_median_ms" : 436.466291
+      }, {
+        "write_concern" : "w=1, j=true",
+        "throughput_msg_s" : 4681.039747069586,
+        "lock_latency_median_ms" : 43.622917,
+        "done_latency_median_ms" : 68.000792
+      }, {
+        "write_concern" : "w=1, j=false",
+        "throughput_msg_s" : 6267.459436231906,
+        "lock_latency_median_ms" : 11.271875,
+        "done_latency_median_ms" : 13.500708
+      }, {
+        "write_concern" : "w=0 (unacknowledged)",
+        "throughput_msg_s" : 7828.417408507424,
+        "lock_latency_median_ms" : 10.798792,
+        "done_latency_median_ms" : 0.049416
+      } ]
+    }
+  }
+}

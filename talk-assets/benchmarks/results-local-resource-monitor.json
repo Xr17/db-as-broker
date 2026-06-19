@@ -1,0 +1,626 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T18:20:53.476210",
+    "suffix" : "local-resource-monitor",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "warmup_seconds" : 5,
+      "repeats" : 3,
+      "pause_seconds" : 3
+    }
+  },
+  "benchmarks" : {
+    "bench-16-resource-monitor" : {
+      "name" : "Resource monitor — CPU + RAM (SORTED vs BUCKETED, 1000w × 100ms)",
+      "params" : {
+        "workers" : 1000,
+        "job_duration_ms" : 100,
+        "buckets_k" : 32,
+        "run_seconds" : 30,
+        "sample_interval_s" : 1
+      },
+      "samples" : [ {
+        "mode" : "SORTED",
+        "t_s" : 1,
+        "cpu_system_pct" : 0.0,
+        "cpu_jvm_pct" : 0.0,
+        "mongod_resident_mb" : 3148,
+        "wt_cache_used_mb" : 1156,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 1,
+        "throughput_rolling" : 2573.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 2,
+        "cpu_system_pct" : 42.26061915046797,
+        "cpu_jvm_pct" : 4.7802727165553955,
+        "mongod_resident_mb" : 3148,
+        "wt_cache_used_mb" : 1165,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 31,
+        "throughput_rolling" : 1911.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 3,
+        "cpu_system_pct" : 45.06839452843773,
+        "cpu_jvm_pct" : 2.574825748257483,
+        "mongod_resident_mb" : 3148,
+        "wt_cache_used_mb" : 1159,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 20,
+        "throughput_rolling" : 1636.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 4,
+        "cpu_system_pct" : 38.61671469740634,
+        "cpu_jvm_pct" : 2.128900831569807,
+        "mongod_resident_mb" : 3148,
+        "wt_cache_used_mb" : 1158,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 13,
+        "throughput_rolling" : 1281.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 5,
+        "cpu_system_pct" : 37.81634128705712,
+        "cpu_jvm_pct" : 2.6085816375171893,
+        "mongod_resident_mb" : 3148,
+        "wt_cache_used_mb" : 1160,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 5,
+        "throughput_rolling" : 1168.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 6,
+        "cpu_system_pct" : 40.53084648493544,
+        "cpu_jvm_pct" : 2.7697532817027577,
+        "mongod_resident_mb" : 3148,
+        "wt_cache_used_mb" : 1165,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 8,
+        "throughput_rolling" : 1670.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 7,
+        "cpu_system_pct" : 41.75665946724262,
+        "cpu_jvm_pct" : 2.820352112615648,
+        "mongod_resident_mb" : 3148,
+        "wt_cache_used_mb" : 1174,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 43,
+        "throughput_rolling" : 1675.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 8,
+        "cpu_system_pct" : 40.706051873198845,
+        "cpu_jvm_pct" : 3.1543118860885446,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1181,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 17,
+        "throughput_rolling" : 1785.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 9,
+        "cpu_system_pct" : 39.13357400722022,
+        "cpu_jvm_pct" : 2.451268653873129,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1174,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 10,
+        "throughput_rolling" : 1567.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 10,
+        "cpu_system_pct" : 37.5448671931084,
+        "cpu_jvm_pct" : 2.1581814023035117,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1185,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 44,
+        "throughput_rolling" : 1219.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 11,
+        "cpu_system_pct" : 37.57225433526011,
+        "cpu_jvm_pct" : 2.0752335944424427,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1175,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 20,
+        "throughput_rolling" : 1168.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 12,
+        "cpu_system_pct" : 39.04011461318051,
+        "cpu_jvm_pct" : 1.8433407585731552,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1172,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 20,
+        "throughput_rolling" : 1411.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 13,
+        "cpu_system_pct" : 35.42116630669546,
+        "cpu_jvm_pct" : 1.6770226712919838,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1176,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 18,
+        "throughput_rolling" : 596.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 14,
+        "cpu_system_pct" : 36.40287769784173,
+        "cpu_jvm_pct" : 1.612613656148383,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1179,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 23,
+        "throughput_rolling" : 903.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 15,
+        "cpu_system_pct" : 36.7170626349892,
+        "cpu_jvm_pct" : 1.8490355124374784,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1177,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 25,
+        "throughput_rolling" : 1130.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 16,
+        "cpu_system_pct" : 38.05755395683453,
+        "cpu_jvm_pct" : 1.886158593643968,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1184,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 10,
+        "throughput_rolling" : 1084.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 17,
+        "cpu_system_pct" : 36.68596237337192,
+        "cpu_jvm_pct" : 1.7684262543050586,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1185,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 14,
+        "throughput_rolling" : 1373.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 18,
+        "cpu_system_pct" : 35.678391959798994,
+        "cpu_jvm_pct" : 1.6431474288799244,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1188,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 18,
+        "throughput_rolling" : 553.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 19,
+        "cpu_system_pct" : 36.84587813620072,
+        "cpu_jvm_pct" : 1.6158027933790868,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1185,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 31,
+        "throughput_rolling" : 858.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 20,
+        "cpu_system_pct" : 36.69064748201439,
+        "cpu_jvm_pct" : 1.5564841386466297,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1189,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 26,
+        "throughput_rolling" : 891.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 21,
+        "cpu_system_pct" : 36.40287769784173,
+        "cpu_jvm_pct" : 1.398714620231559,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1192,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 13,
+        "throughput_rolling" : 793.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 22,
+        "cpu_system_pct" : 39.12419239052405,
+        "cpu_jvm_pct" : 1.171032604985322,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1197,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 21,
+        "throughput_rolling" : 695.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 23,
+        "cpu_system_pct" : 34.19170243204578,
+        "cpu_jvm_pct" : 1.2418960376074517,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1194,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 17,
+        "throughput_rolling" : 642.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 24,
+        "cpu_system_pct" : 34.96051687006461,
+        "cpu_jvm_pct" : 1.1661324772579973,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1204,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 28,
+        "throughput_rolling" : 658.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 25,
+        "cpu_system_pct" : 35.94536304816678,
+        "cpu_jvm_pct" : 1.0803689102200564,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1201,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 26,
+        "throughput_rolling" : 599.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 26,
+        "cpu_system_pct" : 37.76978417266187,
+        "cpu_jvm_pct" : 1.1380974805576358,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1213,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 22,
+        "throughput_rolling" : 838.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 27,
+        "cpu_system_pct" : 42.465753424657535,
+        "cpu_jvm_pct" : 2.676228626657363,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1210,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 23,
+        "throughput_rolling" : 2137.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 28,
+        "cpu_system_pct" : 39.3961179007908,
+        "cpu_jvm_pct" : 2.946429105744019,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1214,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 29,
+        "throughput_rolling" : 1314.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 29,
+        "cpu_system_pct" : 38.8328530259366,
+        "cpu_jvm_pct" : 2.108510485352062,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1216,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 30,
+        "throughput_rolling" : 1275.0
+      }, {
+        "mode" : "SORTED",
+        "t_s" : 30,
+        "cpu_system_pct" : 39.58183129055515,
+        "cpu_jvm_pct" : 2.064977120239465,
+        "mongod_resident_mb" : 3147,
+        "wt_cache_used_mb" : 1207,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 11,
+        "throughput_rolling" : 1331.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 1,
+        "cpu_system_pct" : 23.373950271694387,
+        "cpu_jvm_pct" : 3.0561722352815965,
+        "mongod_resident_mb" : 3144,
+        "wt_cache_used_mb" : 1152,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 0,
+        "throughput_rolling" : 4541.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 2,
+        "cpu_system_pct" : 54.360465116279066,
+        "cpu_jvm_pct" : 7.127570182834621,
+        "mongod_resident_mb" : 3143,
+        "wt_cache_used_mb" : 1166,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 4,
+        "throughput_rolling" : 5936.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 3,
+        "cpu_system_pct" : 53.64431486880466,
+        "cpu_jvm_pct" : 7.446682707870044,
+        "mongod_resident_mb" : 3143,
+        "wt_cache_used_mb" : 1202,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 10,
+        "throughput_rolling" : 6506.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 4,
+        "cpu_system_pct" : 50.977552498189716,
+        "cpu_jvm_pct" : 6.670143418881788,
+        "mongod_resident_mb" : 3143,
+        "wt_cache_used_mb" : 1192,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 8,
+        "throughput_rolling" : 5700.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 5,
+        "cpu_system_pct" : 56.086956521739125,
+        "cpu_jvm_pct" : 7.667285226518477,
+        "mongod_resident_mb" : 3143,
+        "wt_cache_used_mb" : 1198,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 7,
+        "throughput_rolling" : 6717.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 6,
+        "cpu_system_pct" : 55.55555555555556,
+        "cpu_jvm_pct" : 8.086681018562428,
+        "mongod_resident_mb" : 3142,
+        "wt_cache_used_mb" : 1217,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 3,
+        "throughput_rolling" : 6857.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 7,
+        "cpu_system_pct" : 53.36225596529284,
+        "cpu_jvm_pct" : 6.971862383805859,
+        "mongod_resident_mb" : 3142,
+        "wt_cache_used_mb" : 1228,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 0,
+        "throughput_rolling" : 5746.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 8,
+        "cpu_system_pct" : 52.0,
+        "cpu_jvm_pct" : 7.358950094317958,
+        "mongod_resident_mb" : 3142,
+        "wt_cache_used_mb" : 1230,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 0,
+        "throughput_rolling" : 6191.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 9,
+        "cpu_system_pct" : 51.8840579710145,
+        "cpu_jvm_pct" : 7.151992171280641,
+        "mongod_resident_mb" : 3142,
+        "wt_cache_used_mb" : 1210,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 0,
+        "throughput_rolling" : 6282.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 10,
+        "cpu_system_pct" : 53.56104651162791,
+        "cpu_jvm_pct" : 7.62178352484674,
+        "mongod_resident_mb" : 3142,
+        "wt_cache_used_mb" : 1203,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 2,
+        "throughput_rolling" : 6862.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 11,
+        "cpu_system_pct" : 53.87962291515591,
+        "cpu_jvm_pct" : 7.7688540601645135,
+        "mongod_resident_mb" : 3142,
+        "wt_cache_used_mb" : 1243,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 8,
+        "throughput_rolling" : 6545.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 12,
+        "cpu_system_pct" : 49.67462039045553,
+        "cpu_jvm_pct" : 6.255416341406453,
+        "mongod_resident_mb" : 3142,
+        "wt_cache_used_mb" : 1220,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 1,
+        "throughput_rolling" : 5374.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 13,
+        "cpu_system_pct" : 50.14513788098694,
+        "cpu_jvm_pct" : 6.613494692231732,
+        "mongod_resident_mb" : 3141,
+        "wt_cache_used_mb" : 1194,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 7,
+        "throughput_rolling" : 5662.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 14,
+        "cpu_system_pct" : 55.014534883720934,
+        "cpu_jvm_pct" : 7.7977605395345675,
+        "mongod_resident_mb" : 3141,
+        "wt_cache_used_mb" : 1212,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 4,
+        "throughput_rolling" : 6579.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 15,
+        "cpu_system_pct" : 53.07302964569776,
+        "cpu_jvm_pct" : 6.962854565575112,
+        "mongod_resident_mb" : 3140,
+        "wt_cache_used_mb" : 1231,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 17,
+        "throughput_rolling" : 5725.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 16,
+        "cpu_system_pct" : 52.44704163623083,
+        "cpu_jvm_pct" : 7.255321934494684,
+        "mongod_resident_mb" : 3140,
+        "wt_cache_used_mb" : 1204,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 1,
+        "throughput_rolling" : 6108.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 17,
+        "cpu_system_pct" : 52.932657494569156,
+        "cpu_jvm_pct" : 7.0228175267839195,
+        "mongod_resident_mb" : 3140,
+        "wt_cache_used_mb" : 1217,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 18,
+        "throughput_rolling" : 6105.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 18,
+        "cpu_system_pct" : 51.81159420289855,
+        "cpu_jvm_pct" : 7.116438135109377,
+        "mongod_resident_mb" : 3140,
+        "wt_cache_used_mb" : 1202,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 2,
+        "throughput_rolling" : 6055.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 19,
+        "cpu_system_pct" : 54.23606082548878,
+        "cpu_jvm_pct" : 7.708069781036565,
+        "mongod_resident_mb" : 3140,
+        "wt_cache_used_mb" : 1238,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 7,
+        "throughput_rolling" : 6550.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 20,
+        "cpu_system_pct" : 51.235465116279066,
+        "cpu_jvm_pct" : 6.86012006032182,
+        "mongod_resident_mb" : 3140,
+        "wt_cache_used_mb" : 1238,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 15,
+        "throughput_rolling" : 5948.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 21,
+        "cpu_system_pct" : 50.79825834542816,
+        "cpu_jvm_pct" : 6.567080374627039,
+        "mongod_resident_mb" : 3140,
+        "wt_cache_used_mb" : 1209,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 8,
+        "throughput_rolling" : 5603.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 22,
+        "cpu_system_pct" : 54.06976744186046,
+        "cpu_jvm_pct" : 7.553240787465894,
+        "mongod_resident_mb" : 3139,
+        "wt_cache_used_mb" : 1216,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 2,
+        "throughput_rolling" : 6631.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 23,
+        "cpu_system_pct" : 49.78354978354979,
+        "cpu_jvm_pct" : 6.277314489648214,
+        "mongod_resident_mb" : 3139,
+        "wt_cache_used_mb" : 1233,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 6,
+        "throughput_rolling" : 5297.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 24,
+        "cpu_system_pct" : 52.39825581395349,
+        "cpu_jvm_pct" : 7.001793931160523,
+        "mongod_resident_mb" : 3139,
+        "wt_cache_used_mb" : 1224,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 9,
+        "throughput_rolling" : 5993.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 25,
+        "cpu_system_pct" : 54.65793304221251,
+        "cpu_jvm_pct" : 7.387744805432719,
+        "mongod_resident_mb" : 3139,
+        "wt_cache_used_mb" : 1232,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 16,
+        "throughput_rolling" : 6730.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 26,
+        "cpu_system_pct" : 51.515151515151516,
+        "cpu_jvm_pct" : 7.066627190228868,
+        "mongod_resident_mb" : 3138,
+        "wt_cache_used_mb" : 1247,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 3,
+        "throughput_rolling" : 5435.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 27,
+        "cpu_system_pct" : 50.1810282404055,
+        "cpu_jvm_pct" : 6.361124758538053,
+        "mongod_resident_mb" : 3138,
+        "wt_cache_used_mb" : 1215,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 9,
+        "throughput_rolling" : 5353.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 28,
+        "cpu_system_pct" : 53.779069767441854,
+        "cpu_jvm_pct" : 7.681615169535462,
+        "mongod_resident_mb" : 3138,
+        "wt_cache_used_mb" : 1248,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 7,
+        "throughput_rolling" : 7023.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 29,
+        "cpu_system_pct" : 54.20899854862119,
+        "cpu_jvm_pct" : 6.8284551032541145,
+        "mongod_resident_mb" : 3138,
+        "wt_cache_used_mb" : 1240,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 7,
+        "throughput_rolling" : 5457.0
+      }, {
+        "mode" : "BUCKETED",
+        "t_s" : 30,
+        "cpu_system_pct" : 51.337671728127255,
+        "cpu_jvm_pct" : 6.9868379549875765,
+        "mongod_resident_mb" : 3138,
+        "wt_cache_used_mb" : 1219,
+        "wt_cache_max_mb" : 1536,
+        "wt_write_out" : 11,
+        "throughput_rolling" : 6214.0
+      } ]
+    }
+  }
+}

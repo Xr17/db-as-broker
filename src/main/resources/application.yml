@@ -1,0 +1,45 @@
+dbqueue:
+  mongo:
+    uri: mongodb://127.0.0.1:27018/?replicaSet=rs0&w=majority
+    database: dbqueue
+  workers:
+    count: 10
+    poll-interval-ms: 100
+    poll-backoff-max-ms: 1000
+  job:
+    visibility-timeout-seconds: 300
+    max-retries: 5
+    retry-base-delay-ms: 1000
+  reaper:
+    interval-seconds: 30
+  simulation:
+    processing-time-min-ms: 50
+    processing-time-max-ms: 500
+    failure-rate: 0.05
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: db-queue-poc
+
+spring:
+  application:
+    name: db-queue-poc
+  threads:
+    virtual:
+      enabled: true
+
+logging:
+  level:
+    fr.julien.dbqueue: INFO
+    org.mongodb.driver: WARN

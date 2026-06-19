@@ -1,0 +1,60 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T19:05:47.049184",
+    "suffix" : "local-cpu-limit",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "pause_seconds" : 3,
+      "repeats" : 3,
+      "warmup_seconds" : 5
+    }
+  },
+  "benchmarks" : {
+    "bench-20-cpu-limit" : {
+      "name" : "CPU limit sweep mongod container (BUCKETED K=32, 1000w × 100ms)",
+      "params" : {
+        "cpu_limits" : [ 4, 6, 8, 10, 12 ],
+        "ram_per_cpu_gb" : 1,
+        "workers" : 1000,
+        "job_duration_ms" : 100,
+        "buckets_k" : 32,
+        "run_seconds" : 15,
+        "repeats" : 3,
+        "original_cpus" : 4.0,
+        "original_memory_mb" : 4096
+      },
+      "series" : [ {
+        "cpus_allocated" : 4,
+        "memory_mb" : 4096,
+        "throughput_msg_s" : 6099.155000764993,
+        "mongod_cpu_pct" : 420.90999999999997,
+        "saturation" : "🔥 saturé (105%)"
+      }, {
+        "cpus_allocated" : 6,
+        "memory_mb" : 6144,
+        "throughput_msg_s" : 8529.41327692988,
+        "mongod_cpu_pct" : 495.834,
+        "saturation" : "⚠️ presque (83%)"
+      }, {
+        "cpus_allocated" : 8,
+        "memory_mb" : 8192,
+        "throughput_msg_s" : 8559.479096863715,
+        "mongod_cpu_pct" : 549.856,
+        "saturation" : "✅ marge (69%)"
+      }, {
+        "cpus_allocated" : 10,
+        "memory_mb" : 10240,
+        "throughput_msg_s" : 8658.792559525536,
+        "mongod_cpu_pct" : 623.81,
+        "saturation" : "✅ marge (62%)"
+      }, {
+        "cpus_allocated" : 12,
+        "memory_mb" : 12288,
+        "throughput_msg_s" : 8421.96517661114,
+        "mongod_cpu_pct" : 523.572,
+        "saturation" : "✅ marge (44%)"
+      } ]
+    }
+  }
+}

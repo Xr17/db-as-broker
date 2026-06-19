@@ -1,0 +1,62 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-05-27T21:39:39.136590",
+    "suffix" : "atlas-m10",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "warmup_seconds" : 5,
+      "pause_seconds" : 10,
+      "repeats" : 3
+    }
+  },
+  "benchmarks" : {
+    "bench-1-throughput" : {
+      "name" : "Throughput by workers",
+      "params" : {
+        "total_jobs" : 100000,
+        "processing_ms" : 100,
+        "run_duration_sec" : 30,
+        "warmup_sec" : 5,
+        "repeats" : 3
+      },
+      "series" : [ {
+        "workers" : 1,
+        "throughput_msg_s" : 6.9714266685155355,
+        "p50_ms" : 142,
+        "p99_ms" : 167,
+        "jobs_processed_median" : 210
+      }, {
+        "workers" : 5,
+        "throughput_msg_s" : 34.92250632752594,
+        "p50_ms" : 142,
+        "p99_ms" : 152,
+        "jobs_processed_median" : 1050
+      }, {
+        "workers" : 10,
+        "throughput_msg_s" : 69.41229854944307,
+        "p50_ms" : 143,
+        "p99_ms" : 167,
+        "jobs_processed_median" : 2090
+      }, {
+        "workers" : 25,
+        "throughput_msg_s" : 159.541110603214,
+        "p50_ms" : 144,
+        "p99_ms" : 510,
+        "jobs_processed_median" : 4807
+      }, {
+        "workers" : 50,
+        "throughput_msg_s" : 102.63097020921442,
+        "p50_ms" : 497,
+        "p99_ms" : 1015,
+        "jobs_processed_median" : 3108
+      }, {
+        "workers" : 100,
+        "throughput_msg_s" : 102.08963610781306,
+        "p50_ms" : 759,
+        "p99_ms" : 2761,
+        "jobs_processed_median" : 3210
+      } ]
+    }
+  }
+}

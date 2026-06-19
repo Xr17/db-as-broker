@@ -1,0 +1,43 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T19:42:42.887546",
+    "suffix" : "local-horizontal-scaling",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "pause_seconds" : 3,
+      "warmup_seconds" : 5,
+      "repeats" : 3
+    }
+  },
+  "benchmarks" : {
+    "bench-21-horizontal-scaling" : {
+      "name" : "Horizontal scaling — 1 mongod vs 2 mongods (BUCKETED K=32, 1000w × 100ms)",
+      "params" : {
+        "workers_total" : 1000,
+        "job_duration_ms" : 100,
+        "buckets_k" : 32,
+        "run_seconds" : 15,
+        "repeats" : 3,
+        "uri_1" : "mongodb://127.0.0.1:27018/?replicaSet=rs0",
+        "uri_2" : "mongodb://127.0.0.1:27019/?replicaSet=rs1"
+      },
+      "series" : [ {
+        "scenario" : "M1 only · 1000w",
+        "m1_msg_s" : 7728.229048730757,
+        "m2_msg_s" : 0.0,
+        "total_msg_s" : 7728.229048730757
+      }, {
+        "scenario" : "M2 only · 1000w",
+        "m1_msg_s" : 0.0,
+        "m2_msg_s" : 8116.395533247584,
+        "total_msg_s" : 8116.395533247584
+      }, {
+        "scenario" : "M1 + M2 · 500w + 500w",
+        "m1_msg_s" : 4270.206053769431,
+        "m2_msg_s" : 4258.623096682667,
+        "total_msg_s" : 8528.829150452097
+      } ]
+    }
+  }
+}

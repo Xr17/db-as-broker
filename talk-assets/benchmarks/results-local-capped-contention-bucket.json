@@ -1,0 +1,135 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-02T22:39:37.426279",
+    "suffix" : "local-capped-contention-bucket",
+    "machine" : "Mac OS X / 2 CPU / 2048 MB heap",
+    "bench_config" : {
+      "repeats" : 2,
+      "warmup_seconds" : 5,
+      "pause_seconds" : 10
+    }
+  },
+  "benchmarks" : {
+    "bench-6b-contention-bucket" : {
+      "name" : "Contention metrics — sans bucket vs avec bucket (K=32)",
+      "params" : {
+        "jobs_per_run" : 50000,
+        "duration_sec" : 5,
+        "sleep" : "none",
+        "warmup_sec" : 5,
+        "repeats" : 2,
+        "buckets_k" : 32
+      },
+      "series" : [ {
+        "workers" : 1,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 673.4669265469508,
+          "BUCKETED_32" : 672.5609846455034
+        },
+        "conflicts_per_op" : {
+          "NO_BUCKET" : 0.0,
+          "BUCKETED_32" : 0.0
+        },
+        "wt_conflicts_delta" : {
+          "NO_BUCKET" : 0,
+          "BUCKETED_32" : 0
+        },
+        "empty_returns" : {
+          "NO_BUCKET" : 0,
+          "BUCKETED_32" : 0
+        }
+      }, {
+        "workers" : 10,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 2753.690683537151,
+          "BUCKETED_32" : 3281.60513386383
+        },
+        "conflicts_per_op" : {
+          "NO_BUCKET" : 3.509693642154902,
+          "BUCKETED_32" : 0.06471114977750217
+        },
+        "wt_conflicts_delta" : {
+          "NO_BUCKET" : 48354,
+          "BUCKETED_32" : 1062
+        },
+        "empty_returns" : {
+          "NO_BUCKET" : 0,
+          "BUCKETED_32" : 0
+        }
+      }, {
+        "workers" : 25,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 3630.7290020394666,
+          "BUCKETED_32" : 6233.809032803397
+        },
+        "conflicts_per_op" : {
+          "NO_BUCKET" : 6.476103841543917,
+          "BUCKETED_32" : 0.11331797226038448
+        },
+        "wt_conflicts_delta" : {
+          "NO_BUCKET" : 118126,
+          "BUCKETED_32" : 3533
+        },
+        "empty_returns" : {
+          "NO_BUCKET" : 0,
+          "BUCKETED_32" : 0
+        }
+      }, {
+        "workers" : 50,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 2609.5487657084195,
+          "BUCKETED_32" : 6887.699769499454
+        },
+        "conflicts_per_op" : {
+          "NO_BUCKET" : 9.918939973544706,
+          "BUCKETED_32" : 0.1477010928911643
+        },
+        "wt_conflicts_delta" : {
+          "NO_BUCKET" : 129940,
+          "BUCKETED_32" : 5091
+        },
+        "empty_returns" : {
+          "NO_BUCKET" : 0,
+          "BUCKETED_32" : 0
+        }
+      }, {
+        "workers" : 100,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 2223.652759810879,
+          "BUCKETED_32" : 6512.867086690903
+        },
+        "conflicts_per_op" : {
+          "NO_BUCKET" : 12.786800085606508,
+          "BUCKETED_32" : 0.19814133045457838
+        },
+        "wt_conflicts_delta" : {
+          "NO_BUCKET" : 143582,
+          "BUCKETED_32" : 6472
+        },
+        "empty_returns" : {
+          "NO_BUCKET" : 0,
+          "BUCKETED_32" : 0
+        }
+      }, {
+        "workers" : 200,
+        "throughput_msg_s" : {
+          "NO_BUCKET" : 2072.1412271434733,
+          "BUCKETED_32" : 6386.635748713099
+        },
+        "conflicts_per_op" : {
+          "NO_BUCKET" : 13.401116914036331,
+          "BUCKETED_32" : 0.19961469196155096
+        },
+        "wt_conflicts_delta" : {
+          "NO_BUCKET" : 141834,
+          "BUCKETED_32" : 6399
+        },
+        "empty_returns" : {
+          "NO_BUCKET" : 0,
+          "BUCKETED_32" : 0
+        }
+      } ]
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T16:59:24.546066",
+    "suffix" : "local-duration-scaling",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "pause_seconds" : 3,
+      "warmup_seconds" : 5,
+      "repeats" : 3
+    }
+  },
+  "benchmarks" : {
+    "bench-13-duration-scaling" : {
+      "name" : "Duration × Workers scaling (SORTED, sans bucket)",
+      "params" : {
+        "mode" : "SORTED",
+        "jobs_per_cell" : 200000,
+        "run_seconds" : 10,
+        "worker_counts" : [ 50, 100, 500 ],
+        "job_durations_ms" : [ 10, 50, 100, 250 ]
+      },
+      "matrix" : [ {
+        "workers" : 50,
+        "job_duration_ms" : 10,
+        "throughput_msg_s" : 2591.312089588115,
+        "efficiency_pct" : 51.82624179176231,
+        "drained" : false
+      }, {
+        "workers" : 50,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : 863.08007071568,
+        "efficiency_pct" : 86.308007071568,
+        "drained" : false
+      }, {
+        "workers" : 50,
+        "job_duration_ms" : 100,
+        "throughput_msg_s" : 436.3087101596506,
+        "efficiency_pct" : 87.26174203193013,
+        "drained" : false
+      }, {
+        "workers" : 50,
+        "job_duration_ms" : 250,
+        "throughput_msg_s" : 184.67593605993935,
+        "efficiency_pct" : 92.33796802996967,
+        "drained" : false
+      }, {
+        "workers" : 100,
+        "job_duration_ms" : 10,
+        "throughput_msg_s" : 1624.2166810934493,
+        "efficiency_pct" : 16.242166810934496,
+        "drained" : false
+      }, {
+        "workers" : 100,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : 1796.2162296258914,
+        "efficiency_pct" : 89.81081148129458,
+        "drained" : false
+      }, {
+        "workers" : 100,
+        "job_duration_ms" : 100,
+        "throughput_msg_s" : 910.2129356782841,
+        "efficiency_pct" : 91.02129356782841,
+        "drained" : false
+      }, {
+        "workers" : 100,
+        "job_duration_ms" : 250,
+        "throughput_msg_s" : 362.2428781913978,
+        "efficiency_pct" : 90.56071954784944,
+        "drained" : false
+      }, {
+        "workers" : 500,
+        "job_duration_ms" : 10,
+        "throughput_msg_s" : 1514.6324525520924,
+        "efficiency_pct" : 3.029264905104185,
+        "drained" : false
+      }, {
+        "workers" : 500,
+        "job_duration_ms" : 50,
+        "throughput_msg_s" : 1628.826362659644,
+        "efficiency_pct" : 16.288263626596443,
+        "drained" : false
+      }, {
+        "workers" : 500,
+        "job_duration_ms" : 100,
+        "throughput_msg_s" : 1630.6611453548167,
+        "efficiency_pct" : 32.613222907096336,
+        "drained" : false
+      }, {
+        "workers" : 500,
+        "job_duration_ms" : 250,
+        "throughput_msg_s" : 1886.7279363851908,
+        "efficiency_pct" : 94.33639681925953,
+        "drained" : false
+      } ]
+    }
+  }
+}

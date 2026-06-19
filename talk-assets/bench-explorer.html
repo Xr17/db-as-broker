@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>db-queue-poc — bench explorer</title>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35/plotly.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-2: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #1e293b);
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { margin: 0; font-size: 26px; }
+  header .subtitle { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .env-switch { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .env-switch-label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+  .env-btn {
+    background: rgba(255,255,255,.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,.18);
+    border-radius: 999px; padding: 6px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .env-btn:hover { background: rgba(255,255,255,.16); }
+  .env-btn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; box-shadow: 0 4px 14px rgba(59,130,246,.4); }
+  .env-banner { color: #93c5fd; font-family: monospace; font-size: 13px; margin-left: 6px; }
+  nav {
+    background: var(--panel);
+    padding: 12px 32px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 6px 14px;
+    margin-right: 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  nav a:hover { background: var(--panel-2); }
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 32px;
+  }
+  section {
+    margin-bottom: 48px;
+    scroll-margin-top: 80px;
+  }
+  section h2 {
+    font-size: 22px;
+    color: var(--accent-2);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+  section .desc {
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+
+  /* Stats cards */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .card {
+    background: var(--panel);
+    padding: 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+  }
+  .card .label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .card .value {
+    font-size: 26px;
+    font-weight: 700;
+    color: #fbbf24;
+    line-height: 1;
+  }
+  .card .delta {
+    font-size: 12px;
+    color: var(--green);
+    margin-top: 6px;
+  }
+  .card.gold { border-left-color: #f59e0b; }
+  .card.green { border-left-color: var(--green); }
+  .card.red { border-left-color: var(--red); }
+
+  /* Chart containers */
+  .chart-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .chart-row.single { grid-template-columns: 1fr; }
+  .chart-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .chart-box {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px;
+    min-height: 380px;
+  }
+  .chart-box.tall { min-height: 480px; }
+  .chart-title {
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding: 0 8px;
+  }
+  .chart-subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 12px;
+    padding: 0 8px;
+  }
+
+  @media (max-width: 900px) {
+    .chart-row, .chart-row.three { grid-template-columns: 1fr; }
+  }
+
+  .insight-callout {
+    background: var(--panel);
+    border-left: 4px solid var(--accent-2);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .insight-callout strong { color: #fbbf24; }
+
+  code {
+    background: var(--panel);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    color: #fbbf24;
+  }
+
+  footer {
+    padding: 24px 32px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); }
+
+  /* Hide raw data */
+  script[type="application/json"] { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📊 db-queue-poc — bench explorer</h1>
+  <div class="subtitle">Visualisation interactive de toutes les données — heatmaps, scaling, corrélations, théorique vs observé.</div>
+  <div class="env-switch">
+    <span class="env-switch-label">Environnement :</span>
+    <button class="env-btn active" data-env="atlas-m30">Atlas M30</button>
+    <button class="env-btn" data-env="local">Local rs0</button>
+    <span id="env-banner" class="env-banner">Atlas M30 · cross-AZ · RTT ~25ms</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#stats">📈 Stats</a>
+  <a href="#heatmaps">🔥 Heatmaps</a>
+  <a href="#scaling">📊 Scaling</a>
+  <a href="#correlations">🔗 Corrélations</a>
+  <a href="#theoretical">🎯 Théorique vs réel</a>
+  <a href="#mode-comparison">⚔️ Modes comparés</a>
+  <a href="https://github.com/Xr17/poc-db-queue" target="_blank">📎 Repo</a>
+</nav>
+
+<main>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <section id="stats">
+    <h2>Key numbers</h2>
+    <div class="desc">Chiffres essentiels Atlas M30 (3 nœuds GCP cross-AZ, w=majority, RTT ~25ms).</div>
+    <div class="stats-grid" id="stats-cards"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <section id="heatmaps">
+    <h2>🔥 Heatmaps — où le bucketing brille</h2>
+    <div class="desc">Couleur = ratio ou valeur, axes = paramètres. Zone verte = BUCKETED gagne ; zone rouge = BUCKETED perd ou neutre.</div>
+
+    <div class="chart-row">
+      <div class="chart-box tall">
+        <div class="chart-title">Bench 11 — Ratio efficacité BUCKETED(32)+fallback / SORTED</div>
+        <div class="chart-subtitle">Atlas M30 · workers × job duration · vert = bucketing aide, rouge = pénalise</div>
+        <div id="heatmap-bench11-ratio" style="height: 420px"></div>
+      </div>
+      <div class="chart-box tall">
+        <div class="chart-title">Bench 11 — Throughput BUCKETED (msg/s)</div>
+        <div class="chart-subtitle">Atlas M30 · valeur absolue</div>
+        <div id="heatmap-bench11-throughput" style="height: 420px"></div>
+      </div>
+    </div>
+
+    <div class="insight-callout">
+      <strong>Lecture :</strong> à 100 workers, le ratio passe au-dessus de 1.30× dès qu'on descend sous 50 ms de job duration.
+      C'est la zone où la contention WT est le goulot et où le bucketing déverrouille du throughput.
+      À 10 workers ou ≥100 ms, le ratio reste proche de 1.0 — le bucketing est neutre.
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-box tall">
+        <div class="chart-title">🥇 Bench 11 — Ratio latence p99 BUCKETED / SORTED</div>
+        <div class="chart-subtitle">Vert = BUCKETED réduit la p99 (queue d'attente plus courte). Win-win confirmé à 100w × ≤50ms.</div>
+        <div id="heatmap-bench11-p99-ratio" style="height: 420px"></div>
+      </div>
+      <div class="chart-box tall">
+        <div class="chart-title">Bench 11 — Latence p99 SORTED (ms)</div>
+        <div class="chart-subtitle">SORTED p99 explose à 100w : 314-454 ms (45× la durée du job à 10 ms)</div>
+        <div id="heatmap-bench11-p99-sorted" style="height: 420px"></div>
+      </div>
+    </div>
+
+    <div class="insight-callout">
+      <strong>Le win-win :</strong> à 100w × 10ms, SORTED p99 = 454 ms, BUCKETED p99 = 126 ms → <strong>÷3.6</strong>.
+      BUCKETED améliore <em>simultanément</em> throughput (×2.18) ET latence (÷3.6). Pas un compromis — gain sur les deux axes.
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-box tall">
+        <div class="chart-title">Bench 8 — Efficacité local (SORTED uniquement)</div>
+        <div class="chart-subtitle">Local Mongo · zone rouge = en dessous de 50 % efficacité</div>
+        <div id="heatmap-bench8-eff" style="height: 420px"></div>
+      </div>
+      <div class="chart-box tall">
+        <div class="chart-title">Bench 10 — Throughput par K (Atlas)</div>
+        <div class="chart-subtitle">Workers × K · le plateau apparaît à K=32</div>
+        <div id="heatmap-bench10-throughput" style="height: 420px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <section id="scaling">
+    <h2>📊 Scaling curves</h2>
+    <div class="desc">Comportement de chaque bench en fonction du nombre de workers.</div>
+
+    <div class="chart-row">
+      <div class="chart-box">
+        <div class="chart-title">Bench 1 — Throughput vs workers (Atlas)</div>
+        <div class="chart-subtitle">Job 100ms · scaling propre puis plateau ~570 msg/s à 100w</div>
+        <canvas id="chart-bench1-throughput" style="max-height: 300px"></canvas>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Bench 2 — Latence p99 vs workers</div>
+        <div class="chart-subtitle">Knee détecté à 200w : p99 explose au-delà</div>
+        <canvas id="chart-bench2-p99" style="max-height: 300px"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-box">
+        <div class="chart-title">Bench 6 — Throughput vs Conflicts/op (Atlas)</div>
+        <div class="chart-subtitle">Double axe : msg/s monte, conflicts/op croissent linéairement</div>
+        <canvas id="chart-bench6-dual" style="max-height: 300px"></canvas>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Bench 10 — Sweep K à 200 workers</div>
+        <div class="chart-subtitle">Throughput plafonne à K=32, conflicts/op continuent en 1/K</div>
+        <canvas id="chart-bench10-sweep" style="max-height: 300px"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <section id="correlations">
+    <h2>🔗 Corrélations</h2>
+    <div class="desc">Toutes les cellules de tous les benchs Atlas combinées en scatter pour révéler les invariants.</div>
+
+    <div class="chart-row">
+      <div class="chart-box tall">
+        <div class="chart-title">Conflicts/op vs Throughput (toutes mesures Atlas)</div>
+        <div class="chart-subtitle">Couleur = bench · taille = workers</div>
+        <div id="scatter-conflicts-throughput" style="height: 420px"></div>
+      </div>
+      <div class="chart-box tall">
+        <div class="chart-title">Throughput vs Workers (par durée de job, Bench 11)</div>
+        <div class="chart-subtitle">Lignes SORTED en rouge, BUCKETED en bleu, points = mesures</div>
+        <div id="scatter-throughput-workers" style="height: 420px"></div>
+      </div>
+    </div>
+
+    <div class="chart-row single">
+      <div class="chart-box tall">
+        <div class="chart-title">Efficacité vs Job duration (toutes courbes Bench 11)</div>
+        <div class="chart-subtitle">SORTED (rouge) vs BUCKETED+fallback (bleu) · une ligne par worker count</div>
+        <div id="line-efficiency-duration" style="height: 420px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <section id="theoretical">
+    <h2>🎯 Théorique vs observé — où sature le système</h2>
+    <div class="desc">
+      Le throughput théorique = <code>workers × 1000 / job_duration_ms</code> — il suppose un réseau <strong>nul</strong>, donc inatteignable pour toute queue réseau.
+      La vraie cible est le <strong>plafond réseau</strong> <code>N / (W + 2·RTT)</code> : chaque job paie ~36 ms de taxe réseau (2 RTT à <code>w=majority</code> cross-AZ, mesuré).
+      Les points observés <strong>collent au plafond réseau</strong> à faible concurrence ; ils décrochent en dessous seulement à forte concurrence (contention top-doc) — c'est ce que BUCKETED récupère.
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-box tall">
+        <div class="chart-title">Réel vs théorique vs plafond réseau (Bench 11, log-log)</div>
+        <div class="chart-subtitle">Gris pointillé = théorique (fiction zéro-latence) · ambre = plafond réseau atteignable · points = observé. L'écart au gris est la physique du réseau ; l'écart à l'ambre est la contention.</div>
+        <div id="scatter-theoretical" style="height: 420px"></div>
+      </div>
+      <div class="chart-box tall">
+        <div class="chart-title">Plafond cluster — throughput max par durée de job</div>
+        <div class="chart-subtitle">Le plafond ~1500 msg/s indique la capacité d'écriture du primary M30</div>
+        <div id="ceiling-chart" style="height: 420px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <section id="mode-comparison">
+    <h2>⚔️ Comparaison de modes (Bench 9)</h2>
+    <div class="desc">SORTED · BATCH(10) · RESERVED(10) · BUCKETED(16) — sous mêmes conditions.</div>
+
+    <div class="chart-row">
+      <div class="chart-box">
+        <div class="chart-title">Throughput par mode (Atlas)</div>
+        <div class="chart-subtitle">BUCKETED domine au-delà de 50 workers</div>
+        <canvas id="chart-bench9-throughput" style="max-height: 320px"></canvas>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Conflicts/op par mode (Atlas)</div>
+        <div class="chart-subtitle">BUCKETED, BATCH, RESERVED tous ÷3+ vs SORTED</div>
+        <canvas id="chart-bench9-conflicts" style="max-height: 320px"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-row single">
+      <div class="chart-box tall">
+        <div class="chart-title">Heatmap des ratios mode/SORTED à 200 workers</div>
+        <div class="chart-subtitle">Une ligne par mode · vert = gagne, rouge = perd</div>
+        <div id="heatmap-modes-ratio" style="height: 280px"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Généré depuis <code>bench-data.json</code> · <a href="https://github.com/Xr17/poc-db-queue" target="_blank">Xr17/poc-db-queue</a> ·
+  Atlas M30 GCP europe-west9 · Mai 2026
+</footer>
+
+<!-- ═════════ DATA EMBED ═════════ -->
+<script type="application/json" id="bench-data-embed">
+{
+  "schema_version": "1.0",
+  "environments": {
+    "atlas-m30": {
+      "metadata": {
+        "title": "Benchmarks — db-queue-poc (atlas-m30)",
+        "generated_at": "2026-05-22T14:31:43.456215",
+        "machine": "Mac OS X / 14 CPU / 12288 MB heap",
+        "cluster": "MongoDB Atlas **M30** (GCP europe-west9, 3 nœuds répartis sur 3 AZ, `w=majority` par défaut)"
+      },
+      "benchmarks": {
+        "bench-1-throughput": {
+          "name": "Throughput by workers",
+          "params": {
+            "total_jobs": 100000,
+            "processing_ms": 100,
+            "run_duration_sec": 30,
+            "warmup_sec": 5,
+            "repeats": 3
+          },
+          "series": [
+            {
+              "workers": 1,
+              "throughput_msg_s": 7.1,
+              "p50_ms": 140,
+              "p99_ms": 153,
+              "jobs_processed_median": 215
+            },
+            {
+              "workers": 5,
+              "throughput_msg_s": 35.4,
+              "p50_ms": 140,
+              "p99_ms": 148,
+              "jobs_processed_median": 1065
+            },
+            {
+              "workers": 10,
+              "throughput_msg_s": 69.4,
+              "p50_ms": 144,
+              "p99_ms": 154,
+              "jobs_processed_median": 2090
+            },
+            {
+              "workers": 25,
+              "throughput_msg_s": 172.7,
+              "p50_ms": 144,
+              "p99_ms": 164,
+              "jobs_processed_median": 5193
+            },
+            {
+              "workers": 50,
+              "throughput_msg_s": 344.8,
+              "p50_ms": 142,
+              "p99_ms": 169,
+              "jobs_processed_median": 10388
+            },
+            {
+              "workers": 100,
+              "throughput_msg_s": 569.8,
+              "p50_ms": 173,
+              "p99_ms": 263,
+              "jobs_processed_median": 17177
+            }
+          ]
+        },
+        "bench-2-contention-knee": {
+          "name": "Contention knee",
+          "params": {
+            "total_jobs": 50000,
+            "processing_ms": 50,
+            "run_duration_sec": 20,
+            "warmup_sec": 5,
+            "repeats": 3
+          },
+          "series": [
+            {
+              "workers": 10,
+              "throughput_msg_s": 109.4,
+              "p50_ms": 90,
+              "p95_ms": 97,
+              "p99_ms": 119
+            },
+            {
+              "workers": 25,
+              "throughput_msg_s": 280.8,
+              "p50_ms": 87,
+              "p95_ms": 97,
+              "p99_ms": 107
+            },
+            {
+              "workers": 50,
+              "throughput_msg_s": 486.6,
+              "p50_ms": 100,
+              "p95_ms": 122,
+              "p99_ms": 146
+            },
+            {
+              "workers": 75,
+              "throughput_msg_s": 631.5,
+              "p50_ms": 115,
+              "p95_ms": 153,
+              "p99_ms": 204
+            },
+            {
+              "workers": 100,
+              "throughput_msg_s": 633.1,
+              "p50_ms": 140,
+              "p95_ms": 247,
+              "p99_ms": 384
+            },
+            {
+              "workers": 150,
+              "throughput_msg_s": 668.3,
+              "p50_ms": 194,
+              "p95_ms": 425,
+              "p99_ms": 650
+            },
+            {
+              "workers": 200,
+              "throughput_msg_s": 628.5,
+              "p50_ms": 258,
+              "p95_ms": 681,
+              "p99_ms": 1354
+            },
+            {
+              "workers": 300,
+              "throughput_msg_s": 556.9,
+              "p50_ms": 393,
+              "p95_ms": 1415,
+              "p99_ms": 2320
+            }
+          ]
+        },
+        "bench-6-contention-wt": {
+          "name": "Contention metrics (WT writeConflicts + empty races)",
+          "params": {
+            "jobs_per_run": 50000,
+            "duration_sec": 5,
+            "sleep": "none",
+            "warmup_sec": 5,
+            "repeats": 3
+          },
+          "series": [
+            {
+              "workers": 1,
+              "throughput_msg_s": 32,
+              "empty_returns": 0,
+              "wt_conflicts_delta": 0,
+              "conflicts_per_op": 0
+            },
+            {
+              "workers": 10,
+              "throughput_msg_s": 310,
+              "empty_returns": 0,
+              "wt_conflicts_delta": 1600,
+              "conflicts_per_op": 1.03
+            },
+            {
+              "workers": 25,
+              "throughput_msg_s": 610,
+              "empty_returns": 0,
+              "wt_conflicts_delta": 7481,
+              "conflicts_per_op": 2.44
+            },
+            {
+              "workers": 50,
+              "throughput_msg_s": 865,
+              "empty_returns": 0,
+              "wt_conflicts_delta": 17960,
+              "conflicts_per_op": 4.12
+            },
+            {
+              "workers": 100,
+              "throughput_msg_s": 1001,
+              "empty_returns": 0,
+              "wt_conflicts_delta": 28303,
+              "conflicts_per_op": 5.57
+            },
+            {
+              "workers": 200,
+              "throughput_msg_s": 1078,
+              "empty_returns": 0,
+              "wt_conflicts_delta": 32700,
+              "conflicts_per_op": 5.96
+            }
+          ]
+        },
+        "bench-7-sort-cost": {
+          "name": "Sort cost: sorted vs unsorted polling",
+          "params": {
+            "jobs_per_run": 50000,
+            "duration_sec": 5,
+            "sleep": "none",
+            "warmup_sec": 5,
+            "repeats": 3
+          },
+          "series": [
+            {
+              "workers": 1,
+              "throughput_sorted_msg_s": 31,
+              "throughput_unsorted_msg_s": 30,
+              "delta_pct": -1.9,
+              "conflicts_per_op_sorted": 0,
+              "conflicts_per_op_unsorted": 0
+            },
+            {
+              "workers": 10,
+              "throughput_sorted_msg_s": 301,
+              "throughput_unsorted_msg_s": 303,
+              "delta_pct": 0.6,
+              "conflicts_per_op_sorted": 1.01,
+              "conflicts_per_op_unsorted": 0.8
+            },
+            {
+              "workers": 25,
+              "throughput_sorted_msg_s": 637,
+              "throughput_unsorted_msg_s": 604,
+              "delta_pct": -5.2,
+              "conflicts_per_op_sorted": 2.13,
+              "conflicts_per_op_unsorted": 1.45
+            },
+            {
+              "workers": 50,
+              "throughput_sorted_msg_s": 923,
+              "throughput_unsorted_msg_s": 910,
+              "delta_pct": -1.4,
+              "conflicts_per_op_sorted": 3.76,
+              "conflicts_per_op_unsorted": 2.48
+            },
+            {
+              "workers": 100,
+              "throughput_sorted_msg_s": 1113,
+              "throughput_unsorted_msg_s": 1093,
+              "delta_pct": -1.8,
+              "conflicts_per_op_sorted": 5.6,
+              "conflicts_per_op_unsorted": 3.43
+            },
+            {
+              "workers": 200,
+              "throughput_sorted_msg_s": 1059,
+              "throughput_unsorted_msg_s": 1205,
+              "delta_pct": 13.8,
+              "conflicts_per_op_sorted": 7.49,
+              "conflicts_per_op_unsorted": 4.17
+            }
+          ]
+        },
+        "bench-9-polling-modes": {
+          "name": "Polling modes (SORTED / BATCH / RESERVED / BUCKETED)",
+          "params": {
+            "jobs_per_run": 50000,
+            "duration_sec": 5,
+            "batch_size": 10,
+            "buckets": 16,
+            "sleep": "none",
+            "warmup_sec": 5,
+            "repeats": 3
+          },
+          "series": [
+            {
+              "workers": 10,
+              "throughput": {
+                "SORTED": 288,
+                "BATCH_10": 310,
+                "RESERVED_10": 280,
+                "BUCKETED_16": 290
+              },
+              "conflicts_per_op": {
+                "SORTED": 1.44,
+                "BATCH_10": 1.52,
+                "RESERVED_10": 0.19,
+                "BUCKETED_16": 0.08
+              }
+            },
+            {
+              "workers": 50,
+              "throughput": {
+                "SORTED": 759,
+                "BATCH_10": 497,
+                "RESERVED_10": 496,
+                "BUCKETED_16": 909
+              },
+              "conflicts_per_op": {
+                "SORTED": 4.31,
+                "BATCH_10": 1.45,
+                "RESERVED_10": 0.89,
+                "BUCKETED_16": 0.37
+              }
+            },
+            {
+              "workers": 100,
+              "throughput": {
+                "SORTED": 774,
+                "BATCH_10": 509,
+                "RESERVED_10": 479,
+                "BUCKETED_16": 1286
+              },
+              "conflicts_per_op": {
+                "SORTED": 5.91,
+                "BATCH_10": 1.26,
+                "RESERVED_10": 0.85,
+                "BUCKETED_16": 0.66
+              }
+            },
+            {
+              "workers": 200,
+              "throughput": {
+                "SORTED": 798,
+                "BATCH_10": 426,
+                "RESERVED_10": 367,
+                "BUCKETED_16": 1202
+              },
+              "conflicts_per_op": {
+                "SORTED": 6.44,
+                "BATCH_10": 3.43,
+                "RESERVED_10": 3.17,
+                "BUCKETED_16": 1.33
+              }
+            }
+          ]
+        },
+        "bench-10-bucket-sweep": {
+          "name": "Bucket sweep (K ∈ {4, 16, 32, 64, 128})",
+          "params": {
+            "jobs_per_run": 50000,
+            "duration_sec": 5,
+            "bucket_values": [
+              4,
+              16,
+              32,
+              64,
+              128
+            ],
+            "sleep": "none",
+            "warmup_sec": 5,
+            "repeats": 3
+          },
+          "series": [
+            {
+              "workers": 10,
+              "throughput": {
+                "SORTED": 293,
+                "K_4": 294,
+                "K_16": 297,
+                "K_32": 297,
+                "K_64": 298,
+                "K_128": 297
+              },
+              "conflicts_per_op": {
+                "SORTED": 1.39,
+                "K_4": 0.36,
+                "K_16": 0.07,
+                "K_32": 0.04,
+                "K_64": 0.02,
+                "K_128": 0.01
+              }
+            },
+            {
+              "workers": 50,
+              "throughput": {
+                "SORTED": 779,
+                "K_4": 917,
+                "K_16": 953,
+                "K_32": 982,
+                "K_64": 974,
+                "K_128": 975
+              },
+              "conflicts_per_op": {
+                "SORTED": 4.23,
+                "K_4": 1.28,
+                "K_16": 0.34,
+                "K_32": 0.13,
+                "K_64": 0.07,
+                "K_128": 0.04
+              }
+            },
+            {
+              "workers": 100,
+              "throughput": {
+                "SORTED": 882,
+                "K_4": 1149,
+                "K_16": 1246,
+                "K_32": 1277,
+                "K_64": 1296,
+                "K_128": 1330
+              },
+              "conflicts_per_op": {
+                "SORTED": 5.15,
+                "K_4": 2.35,
+                "K_16": 0.71,
+                "K_32": 0.38,
+                "K_64": 0.18,
+                "K_128": 0.11
+              }
+            },
+            {
+              "workers": 200,
+              "throughput": {
+                "SORTED": 599,
+                "K_4": 1149,
+                "K_16": 1384,
+                "K_32": 1492,
+                "K_64": 1522,
+                "K_128": 1563
+              },
+              "conflicts_per_op": {
+                "SORTED": 5.99,
+                "K_4": 4.54,
+                "K_16": 1.81,
+                "K_32": 0.79,
+                "K_64": 0.37,
+                "K_128": 0.22
+              }
+            }
+          ]
+        },
+        "bench-11-bucketed-efficiency": {
+          "name": "Bucketed efficiency (workers × duration, SORTED vs BUCKETED+fallback)",
+          "params": {
+            "jobs_per_cell": 50000,
+            "duration_sec_per_cell": 5,
+            "buckets_k": 32,
+            "fallback": "lockNext after 2 consecutive bucket misses",
+            "worker_counts": [
+              10,
+              25,
+              50,
+              100
+            ],
+            "job_durations_ms": [
+              1,
+              10,
+              25,
+              50,
+              100,
+              250
+            ],
+            "warmup_sec": 5,
+            "repeats": 3
+          },
+          "matrix": [
+            {
+              "workers": 10,
+              "job_duration_ms": 1,
+              "throughput_msg_s": {
+                "SORTED": 291.378599187924,
+                "BUCKETED_32": 294.4695630823237
+              },
+              "efficiency_pct": {
+                "SORTED": 2.9137859918792404,
+                "BUCKETED_32": 2.944695630823237
+              },
+              "p50_ms": {
+                "SORTED": 33,
+                "BUCKETED_32": 33
+              },
+              "p99_ms": {
+                "SORTED": 45,
+                "BUCKETED_32": 42
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 25,
+              "job_duration_ms": 1,
+              "throughput_msg_s": {
+                "SORTED": 540.3921637070027,
+                "BUCKETED_32": 612.4038980485572
+              },
+              "efficiency_pct": {
+                "SORTED": 2.1615686548280113,
+                "BUCKETED_32": 2.4496155921942284
+              },
+              "p50_ms": {
+                "SORTED": 46,
+                "BUCKETED_32": 41
+              },
+              "p99_ms": {
+                "SORTED": 64,
+                "BUCKETED_32": 53
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 50,
+              "job_duration_ms": 1,
+              "throughput_msg_s": {
+                "SORTED": 775.9419200571183,
+                "BUCKETED_32": 936.8801519398465
+              },
+              "efficiency_pct": {
+                "SORTED": 1.5518838401142365,
+                "BUCKETED_32": 1.8737603038796928
+              },
+              "p50_ms": {
+                "SORTED": 62,
+                "BUCKETED_32": 54
+              },
+              "p99_ms": {
+                "SORTED": 117,
+                "BUCKETED_32": 78
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 100,
+              "job_duration_ms": 1,
+              "throughput_msg_s": {
+                "SORTED": 783.8898666156122,
+                "BUCKETED_32": 1295.3951720321595
+              },
+              "efficiency_pct": {
+                "SORTED": 0.7838898666156122,
+                "BUCKETED_32": 1.2953951720321595
+              },
+              "p50_ms": {
+                "SORTED": 117,
+                "BUCKETED_32": 78
+              },
+              "p99_ms": {
+                "SORTED": 314,
+                "BUCKETED_32": 114
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 10,
+              "job_duration_ms": 10,
+              "throughput_msg_s": {
+                "SORTED": 224.38610669726648,
+                "BUCKETED_32": 229.872647070604
+              },
+              "efficiency_pct": {
+                "SORTED": 22.43861066972665,
+                "BUCKETED_32": 22.987264707060397
+              },
+              "p50_ms": {
+                "SORTED": 43,
+                "BUCKETED_32": 42
+              },
+              "p99_ms": {
+                "SORTED": 53,
+                "BUCKETED_32": 52
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 25,
+              "job_duration_ms": 10,
+              "throughput_msg_s": {
+                "SORTED": 489.3785394068157,
+                "BUCKETED_32": 532.2418315919151
+              },
+              "efficiency_pct": {
+                "SORTED": 19.575141576272628,
+                "BUCKETED_32": 21.289673263676605
+              },
+              "p50_ms": {
+                "SORTED": 51,
+                "BUCKETED_32": 46
+              },
+              "p99_ms": {
+                "SORTED": 62,
+                "BUCKETED_32": 56
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 50,
+              "job_duration_ms": 10,
+              "throughput_msg_s": {
+                "SORTED": 705.7162438074337,
+                "BUCKETED_32": 867.8941496245751
+              },
+              "efficiency_pct": {
+                "SORTED": 14.114324876148673,
+                "BUCKETED_32": 17.357882992491504
+              },
+              "p50_ms": {
+                "SORTED": 69,
+                "BUCKETED_32": 58
+              },
+              "p99_ms": {
+                "SORTED": 111,
+                "BUCKETED_32": 77
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 100,
+              "job_duration_ms": 10,
+              "throughput_msg_s": {
+                "SORTED": 533.8731709142622,
+                "BUCKETED_32": 1162.2783297371961
+              },
+              "efficiency_pct": {
+                "SORTED": 5.338731709142622,
+                "BUCKETED_32": 11.62278329737196
+              },
+              "p50_ms": {
+                "SORTED": 164,
+                "BUCKETED_32": 85
+              },
+              "p99_ms": {
+                "SORTED": 454,
+                "BUCKETED_32": 126
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 10,
+              "job_duration_ms": 25,
+              "throughput_msg_s": {
+                "SORTED": 162.09942877495655,
+                "BUCKETED_32": 162.0307306038956
+              },
+              "efficiency_pct": {
+                "SORTED": 40.52485719373914,
+                "BUCKETED_32": 40.5076826509739
+              },
+              "p50_ms": {
+                "SORTED": 60,
+                "BUCKETED_32": 61
+              },
+              "p99_ms": {
+                "SORTED": 73,
+                "BUCKETED_32": 70
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 25,
+              "job_duration_ms": 25,
+              "throughput_msg_s": {
+                "SORTED": 395.0527897203189,
+                "BUCKETED_32": 400.6481764586435
+              },
+              "efficiency_pct": {
+                "SORTED": 39.505278972031896,
+                "BUCKETED_32": 40.064817645864345
+              },
+              "p50_ms": {
+                "SORTED": 62,
+                "BUCKETED_32": 61
+              },
+              "p99_ms": {
+                "SORTED": 81,
+                "BUCKETED_32": 86
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 50,
+              "job_duration_ms": 25,
+              "throughput_msg_s": {
+                "SORTED": 668.0239303330347,
+                "BUCKETED_32": 723.2615475489488
+              },
+              "efficiency_pct": {
+                "SORTED": 33.40119651665174,
+                "BUCKETED_32": 36.163077377447436
+              },
+              "p50_ms": {
+                "SORTED": 73,
+                "BUCKETED_32": 68
+              },
+              "p99_ms": {
+                "SORTED": 115,
+                "BUCKETED_32": 83
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 100,
+              "job_duration_ms": 25,
+              "throughput_msg_s": {
+                "SORTED": 670.2494966430108,
+                "BUCKETED_32": 1099.7652587371954
+              },
+              "efficiency_pct": {
+                "SORTED": 16.75623741607527,
+                "BUCKETED_32": 27.494131468429885
+              },
+              "p50_ms": {
+                "SORTED": 131,
+                "BUCKETED_32": 88
+              },
+              "p99_ms": {
+                "SORTED": 352,
+                "BUCKETED_32": 130
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 10,
+              "job_duration_ms": 50,
+              "throughput_msg_s": {
+                "SORTED": 111.2598240332346,
+                "BUCKETED_32": 113.5339695538101
+              },
+              "efficiency_pct": {
+                "SORTED": 55.6299120166173,
+                "BUCKETED_32": 56.76698477690505
+              },
+              "p50_ms": {
+                "SORTED": 88,
+                "BUCKETED_32": 88
+              },
+              "p99_ms": {
+                "SORTED": 99,
+                "BUCKETED_32": 94
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 25,
+              "job_duration_ms": 50,
+              "throughput_msg_s": {
+                "SORTED": 281.9484314829279,
+                "BUCKETED_32": 285.80362043507694
+              },
+              "efficiency_pct": {
+                "SORTED": 56.38968629658558,
+                "BUCKETED_32": 57.16072408701539
+              },
+              "p50_ms": {
+                "SORTED": 87,
+                "BUCKETED_32": 86
+              },
+              "p99_ms": {
+                "SORTED": 103,
+                "BUCKETED_32": 104
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 50,
+              "job_duration_ms": 50,
+              "throughput_msg_s": {
+                "SORTED": 514.3062915870222,
+                "BUCKETED_32": 539.0842783285298
+              },
+              "efficiency_pct": {
+                "SORTED": 51.430629158702224,
+                "BUCKETED_32": 53.90842783285298
+              },
+              "p50_ms": {
+                "SORTED": 93,
+                "BUCKETED_32": 90
+              },
+              "p99_ms": {
+                "SORTED": 136,
+                "BUCKETED_32": 114
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 100,
+              "job_duration_ms": 50,
+              "throughput_msg_s": {
+                "SORTED": 673.4664770019983,
+                "BUCKETED_32": 945.6701373920431
+              },
+              "efficiency_pct": {
+                "SORTED": 33.67332385009992,
+                "BUCKETED_32": 47.28350686960216
+              },
+              "p50_ms": {
+                "SORTED": 138,
+                "BUCKETED_32": 103
+              },
+              "p99_ms": {
+                "SORTED": 289,
+                "BUCKETED_32": 140
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 10,
+              "job_duration_ms": 100,
+              "throughput_msg_s": {
+                "SORTED": 71.52089937530964,
+                "BUCKETED_32": 71.588380528296
+              },
+              "efficiency_pct": {
+                "SORTED": 71.52089937530964,
+                "BUCKETED_32": 71.588380528296
+              },
+              "p50_ms": {
+                "SORTED": 139,
+                "BUCKETED_32": 138
+              },
+              "p99_ms": {
+                "SORTED": 146,
+                "BUCKETED_32": 152
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 25,
+              "job_duration_ms": 100,
+              "throughput_msg_s": {
+                "SORTED": 175.53790630035937,
+                "BUCKETED_32": 176.49485053250797
+              },
+              "efficiency_pct": {
+                "SORTED": 70.21516252014375,
+                "BUCKETED_32": 70.59794021300318
+              },
+              "p50_ms": {
+                "SORTED": 141,
+                "BUCKETED_32": 140
+              },
+              "p99_ms": {
+                "SORTED": 152,
+                "BUCKETED_32": 154
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 50,
+              "job_duration_ms": 100,
+              "throughput_msg_s": {
+                "SORTED": 343.0460252828972,
+                "BUCKETED_32": 343.7792462320739
+              },
+              "efficiency_pct": {
+                "SORTED": 68.60920505657944,
+                "BUCKETED_32": 68.75584924641478
+              },
+              "p50_ms": {
+                "SORTED": 143,
+                "BUCKETED_32": 139
+              },
+              "p99_ms": {
+                "SORTED": 171,
+                "BUCKETED_32": 165
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 100,
+              "job_duration_ms": 100,
+              "throughput_msg_s": {
+                "SORTED": 624.5892046064026,
+                "BUCKETED_32": 655.3176132573687
+              },
+              "efficiency_pct": {
+                "SORTED": 62.458920460640265,
+                "BUCKETED_32": 65.53176132573687
+              },
+              "p50_ms": {
+                "SORTED": 155,
+                "BUCKETED_32": 147
+              },
+              "p99_ms": {
+                "SORTED": 220,
+                "BUCKETED_32": 192
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 10,
+              "job_duration_ms": 250,
+              "throughput_msg_s": {
+                "SORTED": 34.62365933704637,
+                "BUCKETED_32": 34.43757332482789
+              },
+              "efficiency_pct": {
+                "SORTED": 86.55914834261593,
+                "BUCKETED_32": 86.09393331206971
+              },
+              "p50_ms": {
+                "SORTED": 288,
+                "BUCKETED_32": 289
+              },
+              "p99_ms": {
+                "SORTED": 295,
+                "BUCKETED_32": 297
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 25,
+              "job_duration_ms": 250,
+              "throughput_msg_s": {
+                "SORTED": 85.46116601885521,
+                "BUCKETED_32": 86.16317671211254
+              },
+              "efficiency_pct": {
+                "SORTED": 85.46116601885521,
+                "BUCKETED_32": 86.16317671211254
+              },
+              "p50_ms": {
+                "SORTED": 291,
+                "BUCKETED_32": 289
+              },
+              "p99_ms": {
+                "SORTED": 304,
+                "BUCKETED_32": 298
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 50,
+              "job_duration_ms": 250,
+              "throughput_msg_s": {
+                "SORTED": 166.37893406642226,
+                "BUCKETED_32": 165.12098319445528
+              },
+              "efficiency_pct": {
+                "SORTED": 83.18946703321113,
+                "BUCKETED_32": 82.56049159722764
+              },
+              "p50_ms": {
+                "SORTED": 292,
+                "BUCKETED_32": 293
+              },
+              "p99_ms": {
+                "SORTED": 321,
+                "BUCKETED_32": 318
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            },
+            {
+              "workers": 100,
+              "job_duration_ms": 250,
+              "throughput_msg_s": {
+                "SORTED": 323.0947152157655,
+                "BUCKETED_32": 324.9463430024646
+              },
+              "efficiency_pct": {
+                "SORTED": 80.77367880394138,
+                "BUCKETED_32": 81.23658575061614
+              },
+              "p50_ms": {
+                "SORTED": 295,
+                "BUCKETED_32": 293
+              },
+              "p99_ms": {
+                "SORTED": 362,
+                "BUCKETED_32": 340
+              },
+              "drained": {
+                "SORTED": false,
+                "BUCKETED_32": false
+              }
+            }
+          ]
+        }
+      }
+    },
+    "local": {
+      "metadata": {
+        "title": "Benchmarks — db-queue-poc",
+        "generated_at": "2026-05-22T08:02:47.685036",
+        "machine": "Mac OS X / 14 CPU / 12288 MB heap"
+      },
+      "benchmarks": {
+        "bench-8-duration-sweep": {
+          "name": "Job duration sweep (workers × duration matrix)",
+          "params": {
+            "jobs_per_cell": 50000,
+            "duration_sec_per_cell": 5,
+            "worker_counts": [
+              10,
+              25,
+              50,
+              100
+            ]
+          },
+          "matrix": [
+            {
+              "job_duration_ms": 1,
+              "throughput_msg_s": {
+                "w10": 2098,
+                "w25": 2526,
+                "w50": 2229,
+                "w100": 1492
+              },
+              "efficiency_pct": {
+                "w10": 21,
+                "w25": 10,
+                "w50": 4,
+                "w100": 1
+              }
+            },
+            {
+              "job_duration_ms": 10,
+              "throughput_msg_s": {
+                "w10": 680,
+                "w25": 1716,
+                "w50": 2113,
+                "w100": 1215
+              },
+              "efficiency_pct": {
+                "w10": 68,
+                "w25": 69,
+                "w50": 42,
+                "w100": 12
+              }
+            },
+            {
+              "job_duration_ms": 25,
+              "throughput_msg_s": {
+                "w10": 293,
+                "w25": 791,
+                "w50": 1681,
+                "w100": 1341
+              },
+              "efficiency_pct": {
+                "w10": 73,
+                "w25": 79,
+                "w50": 84,
+                "w100": 34
+              }
+            },
+            {
+              "job_duration_ms": 50,
+              "throughput_msg_s": {
+                "w10": 158,
+                "w25": 422,
+                "w50": 866,
+                "w100": 558
+              },
+              "efficiency_pct": {
+                "w10": 79,
+                "w25": 84,
+                "w50": 87,
+                "w100": 28
+              }
+            },
+            {
+              "job_duration_ms": 100,
+              "throughput_msg_s": {
+                "w10": 86,
+                "w25": 217,
+                "w50": 440,
+                "w100": 903
+              },
+              "efficiency_pct": {
+                "w10": 86,
+                "w25": 87,
+                "w50": 88,
+                "w100": 90
+              }
+            },
+            {
+              "job_duration_ms": 250,
+              "throughput_msg_s": {
+                "w10": 38,
+                "w25": 92,
+                "w50": 182,
+                "w100": 370
+              },
+              "efficiency_pct": {
+                "w10": 94,
+                "w25": 92,
+                "w50": 91,
+                "w100": 93
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
+</script>
+
+<script>
+// ═════════════════════════════════════════════════════════════════════
+// PALETTE & DEFAULTS
+// ═════════════════════════════════════════════════════════════════════
+const COLORS = {
+  sorted: '#94a3b8',
+  bucketed: '#3b82f6',
+  batch: '#f59e0b',
+  reserved: '#ef4444',
+  primary: '#3b82f6',
+  accent: '#f59e0b',
+  green: '#10b981',
+  red: '#ef4444',
+  text: '#1f2937',
+};
+
+const plotlyLayout = {
+  font: { family: 'ui-sans-serif, system-ui, sans-serif', size: 12, color: '#1f2937' },
+  paper_bgcolor: 'white',
+  plot_bgcolor: 'white',
+  margin: { t: 30, r: 20, b: 60, l: 70 },
+};
+
+// ═════════════════════════════════════════════════════════════════════
+// LOAD DATA
+// ═════════════════════════════════════════════════════════════════════
+const data = JSON.parse(document.getElementById('bench-data-embed').textContent);
+const atlas = data.environments['atlas-m30'].benchmarks;
+const local = data.environments.local.benchmarks;
+window.benchData = data;
+console.log('%cwindow.benchData ready', 'color:#3b82f6;font-weight:bold', data);
+
+// ── Environnement courant (switchable) ──────────────────────────────────
+const ENVS = {
+  'atlas-m30': { label: 'Atlas M30 · cross-AZ · RTT ~25ms', benches: atlas },
+  'local':     { label: 'Local · rs0 single-node · RTT ~0.1ms', benches: local },
+};
+let envId = 'atlas-m30';
+let env = ENVS[envId].benches;          // référence mutable utilisée par les charts
+const chartInstances = [];               // instances Chart.js à détruire au re-render
+function trackChart(c) { chartInstances.push(c); return c; }
+function destroyCharts() { while (chartInstances.length) chartInstances.pop().destroy(); }
+function hideBox(elId, msg) {
+  const el = document.getElementById(elId);
+  if (el) el.innerHTML = `<div style="display:flex;height:100%;align-items:center;justify-content:center;color:#94a3b8;font-style:italic;text-align:center;padding:20px">${msg}</div>`;
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// STATS CARDS
+// ═════════════════════════════════════════════════════════════════════
+function renderStatsCards() {
+  // Find max throughput across all benches
+  const bench9 = env['bench-9-polling-modes'];
+  const bench10 = env['bench-10-bucket-sweep'];
+  const bench11 = env['bench-11-bucketed-efficiency'];
+
+  const maxBucketed = bench10.series.find(s => s.workers === 200).throughput.K_128;
+  const ratioAt100w1ms = bench11.matrix.find(c => c.workers === 100 && c.job_duration_ms === 1)
+    .throughput_msg_s.BUCKETED_32 / bench11.matrix.find(c => c.workers === 100 && c.job_duration_ms === 1)
+    .throughput_msg_s.SORTED;
+  const conflictsK128 = bench10.series.find(s => s.workers === 200).conflicts_per_op.K_128;
+  const conflictsSorted = bench10.series.find(s => s.workers === 200).conflicts_per_op.SORTED;
+
+  const envTag = envId === 'local' ? 'Local rs0' : 'Atlas M30';
+  const cards = [
+    { label: '🥇 Throughput max', value: `${Math.round(maxBucketed)} msg/s`, sub: `BUCKETED(128) · 200w · ${envTag}`, cls: 'gold' },
+    { label: 'Ratio BUCKETED/SORTED', value: `×${ratioAt100w1ms.toFixed(2)}`, sub: 'Bench 11 · 100w · 1ms', cls: 'green' },
+    { label: 'Conflicts/op à K=128', value: conflictsK128.toFixed(2), sub: `÷${(conflictsSorted/conflictsK128).toFixed(0)} vs SORTED`, cls: 'green' },
+    { label: 'K sweet spot', value: envId === 'local' ? '16-32' : '32', sub: '~95 % du gain max (Bench 10)', cls: 'gold' },
+    { label: envId === 'local' ? 'Overhead / job' : 'Knee SORTED', value: envId === 'local' ? '~4 ms' : '200w', sub: envId === 'local' ? '2 RTT local négligeable' : 'Bench 2 · p99 ×2 au-delà', cls: '' },
+    { label: envId === 'local' ? 'Débit max 1ms/100w' : 'Plancher cross-AZ', value: envId === 'local' ? '8374 msg/s' : '50 ms', sub: envId === 'local' ? 'BUCKETED · mirage single-node ×6' : 'Durée min job pour viabilité', cls: 'red' },
+  ];
+
+  const container = document.getElementById('stats-cards');
+  container.innerHTML = '';
+  cards.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'card ' + (c.cls || '');
+    el.innerHTML = `
+      <div class="label">${c.label}</div>
+      <div class="value">${c.value}</div>
+      <div class="delta">${c.sub}</div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// HEATMAPS
+// ═════════════════════════════════════════════════════════════════════
+function renderHeatmaps() {
+  const bench11 = env['bench-11-bucketed-efficiency'];
+  const workers = bench11.params.worker_counts;
+  const durations = bench11.params.job_durations_ms;
+
+  // Ratio matrix
+  const ratioMatrix = [];
+  const tpMatrix = [];
+  for (const w of workers) {
+    const rowRatio = [];
+    const rowTp = [];
+    for (const d of durations) {
+      const cell = bench11.matrix.find(c => c.workers === w && c.job_duration_ms === d);
+      const tpS = cell.throughput_msg_s.SORTED;
+      const tpB = cell.throughput_msg_s.BUCKETED_32;
+      rowRatio.push(tpS > 0 ? tpB / tpS : 0);
+      rowTp.push(tpB);
+    }
+    ratioMatrix.push(rowRatio);
+    tpMatrix.push(rowTp);
+  }
+
+  Plotly.newPlot('heatmap-bench11-ratio', [{
+    z: ratioMatrix,
+    x: durations.map(d => `${d} ms`),
+    y: workers.map(w => `${w} w`),
+    type: 'heatmap',
+    colorscale: [
+      [0, '#dc2626'], [0.25, '#f87171'], [0.4, '#fca5a5'],
+      [0.5, '#ffffff'],
+      [0.6, '#a7f3d0'], [0.75, '#34d399'], [1, '#059669']
+    ],
+    zmin: 0.5, zmax: 1.6, zmid: 1.0,
+    text: ratioMatrix.map(row => row.map(v => `×${v.toFixed(2)}`)),
+    texttemplate: '%{text}',
+    textfont: { color: '#000', size: 13, weight: 'bold' },
+    colorbar: { title: 'ratio', tickformat: '.2f' }
+  }], {
+    ...plotlyLayout,
+    xaxis: { title: 'Job duration', side: 'bottom' },
+    yaxis: { title: 'Workers' }
+  }, { displayModeBar: false, responsive: true });
+
+  Plotly.newPlot('heatmap-bench11-throughput', [{
+    z: tpMatrix,
+    x: durations.map(d => `${d} ms`),
+    y: workers.map(w => `${w} w`),
+    type: 'heatmap',
+    colorscale: 'Viridis',
+    text: tpMatrix.map(row => row.map(v => Math.round(v).toString())),
+    texttemplate: '%{text}',
+    textfont: { color: '#fff', size: 12, weight: 'bold' },
+    colorbar: { title: 'msg/s' }
+  }], {
+    ...plotlyLayout,
+    xaxis: { title: 'Job duration' },
+    yaxis: { title: 'Workers' }
+  }, { displayModeBar: false, responsive: true });
+
+  // ─── Bench 11 latence p99 ───
+  // Le matrix peut ne pas avoir p99_ms si le run est ancien — guard.
+  const sampleCell = bench11.matrix[0];
+  if (sampleCell && sampleCell.p99_ms) {
+    const p99Sorted = [];
+    const p99Ratio = [];
+    for (const w of workers) {
+      const rowSorted = [];
+      const rowRatio = [];
+      for (const d of durations) {
+        const cell = bench11.matrix.find(c => c.workers === w && c.job_duration_ms === d);
+        const ps = cell.p99_ms.SORTED;
+        const pb = cell.p99_ms.BUCKETED_32;
+        rowSorted.push(ps);
+        rowRatio.push(ps > 0 ? pb / ps : 0);
+      }
+      p99Sorted.push(rowSorted);
+      p99Ratio.push(rowRatio);
+    }
+
+    Plotly.newPlot('heatmap-bench11-p99-ratio', [{
+      z: p99Ratio,
+      x: durations.map(d => `${d} ms`),
+      y: workers.map(w => `${w} w`),
+      type: 'heatmap',
+      // Inversé : <1.0 = BUCKETED gagne (vert), >1.0 = pénalise (rouge).
+      colorscale: [
+        [0, '#059669'], [0.25, '#34d399'], [0.4, '#a7f3d0'],
+        [0.5, '#ffffff'],
+        [0.6, '#fca5a5'], [0.75, '#f87171'], [1, '#dc2626']
+      ],
+      zmin: 0.2, zmax: 1.4, zmid: 1.0,
+      text: p99Ratio.map(row => row.map(v => `×${v.toFixed(2)}`)),
+      texttemplate: '%{text}',
+      textfont: { color: '#000', size: 13, weight: 'bold' },
+      colorbar: { title: 'ratio p99', tickformat: '.2f' }
+    }], {
+      ...plotlyLayout,
+      xaxis: { title: 'Job duration' },
+      yaxis: { title: 'Workers' }
+    }, { displayModeBar: false, responsive: true });
+
+    Plotly.newPlot('heatmap-bench11-p99-sorted', [{
+      z: p99Sorted,
+      x: durations.map(d => `${d} ms`),
+      y: workers.map(w => `${w} w`),
+      type: 'heatmap',
+      colorscale: [
+        [0, '#15803d'], [0.2, '#84cc16'], [0.4, '#fbbf24'],
+        [0.6, '#f97316'], [0.8, '#dc2626'], [1, '#7f1d1d']
+      ],
+      text: p99Sorted.map(row => row.map(v => `${v} ms`)),
+      texttemplate: '%{text}',
+      textfont: { color: '#fff', size: 12, weight: 'bold' },
+      colorbar: { title: 'p99 ms' }
+    }], {
+      ...plotlyLayout,
+      xaxis: { title: 'Job duration' },
+      yaxis: { title: 'Workers' }
+    }, { displayModeBar: false, responsive: true });
+  }
+
+  // ─── Bench 8 (local) efficacité ───
+  const bench8 = local['bench-8-duration-sweep'];
+  const b8Workers = bench8.params.worker_counts;
+  const b8Durations = bench8.matrix.map(m => m.job_duration_ms);
+  const b8Eff = [];
+  for (const w of b8Workers) {
+    const row = [];
+    for (const d of b8Durations) {
+      const cell = bench8.matrix.find(c => c.job_duration_ms === d);
+      const v = cell.efficiency_pct[`w${w}`];
+      row.push(v);
+    }
+    b8Eff.push(row);
+  }
+
+  Plotly.newPlot('heatmap-bench8-eff', [{
+    z: b8Eff,
+    x: b8Durations.map(d => `${d} ms`),
+    y: b8Workers.map(w => `${w} w`),
+    type: 'heatmap',
+    colorscale: [
+      [0, '#dc2626'], [0.3, '#f97316'], [0.5, '#fbbf24'],
+      [0.7, '#a3e635'], [0.85, '#22c55e'], [1, '#15803d']
+    ],
+    zmin: 0, zmax: 100,
+    text: b8Eff.map(row => row.map(v => `${Math.round(v)}%`)),
+    texttemplate: '%{text}',
+    textfont: { color: '#000', size: 13, weight: 'bold' },
+    colorbar: { title: 'efficacité %' }
+  }], {
+    ...plotlyLayout,
+    xaxis: { title: 'Job duration (local)' },
+    yaxis: { title: 'Workers' }
+  }, { displayModeBar: false, responsive: true });
+
+  // ─── Bench 10 throughput by K ───
+  const bench10 = env['bench-10-bucket-sweep'];
+  const kValues = ['SORTED', 'K_4', 'K_16', 'K_32', 'K_64', 'K_128'];
+  const kLabels = kValues.map(k => k === 'SORTED' ? 'SORTED' : k.replace('K_', 'K='));
+  const b10Tp = [];
+  for (const k of kValues) {
+    const row = [];
+    for (const s of bench10.series) {
+      row.push(s.throughput[k]);
+    }
+    b10Tp.push(row);
+  }
+
+  Plotly.newPlot('heatmap-bench10-throughput', [{
+    z: b10Tp,
+    x: bench10.series.map(s => `${s.workers} w`),
+    y: kLabels,
+    type: 'heatmap',
+    colorscale: 'Viridis',
+    text: b10Tp.map(row => row.map(v => Math.round(v).toString())),
+    texttemplate: '%{text}',
+    textfont: { color: '#fff', size: 13, weight: 'bold' },
+    colorbar: { title: 'msg/s' }
+  }], {
+    ...plotlyLayout,
+    xaxis: { title: 'Workers' },
+    yaxis: { title: 'Mode / K' }
+  }, { displayModeBar: false, responsive: true });
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// SCALING (Chart.js)
+// ═════════════════════════════════════════════════════════════════════
+function renderScaling() {
+  // Bench 1 throughput (atlas only)
+  if (env['bench-1-throughput']) {
+  const b1 = env['bench-1-throughput'].series;
+  trackChart(new Chart(document.getElementById('chart-bench1-throughput'), {
+    type: 'line',
+    data: {
+      labels: b1.map(s => s.workers),
+      datasets: [{
+        label: 'msg/s',
+        data: b1.map(s => s.throughput_msg_s),
+        borderColor: COLORS.primary,
+        backgroundColor: COLORS.primary + '33',
+        tension: 0.3,
+        fill: true,
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } },
+      scales: { x: { title: { display: true, text: 'Workers' } },
+                y: { title: { display: true, text: 'msg/s' } } } }
+  }));
+  } else { hideBox('chart-bench1-throughput', 'Bench 1 non mesuré dans cet environnement'); }
+
+  // Bench 2 p99 (atlas only)
+  if (env['bench-2-contention-knee']) {
+  const b2 = env['bench-2-contention-knee'].series;
+  trackChart(new Chart(document.getElementById('chart-bench2-p99'), {
+    type: 'line',
+    data: {
+      labels: b2.map(s => s.workers),
+      datasets: [
+        { label: 'p50 (ms)', data: b2.map(s => s.p50_ms), borderColor: COLORS.green, backgroundColor: COLORS.green + '33', tension: 0.3 },
+        { label: 'p95 (ms)', data: b2.map(s => s.p95_ms), borderColor: COLORS.accent, backgroundColor: COLORS.accent + '33', tension: 0.3 },
+        { label: 'p99 (ms)', data: b2.map(s => s.p99_ms), borderColor: COLORS.red, backgroundColor: COLORS.red + '33', tension: 0.3 },
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } },
+      scales: { x: { title: { display: true, text: 'Workers' } },
+                y: { title: { display: true, text: 'Latence (ms)' }, type: 'logarithmic' } } }
+  }));
+  } else { hideBox('chart-bench2-p99', 'Bench 2 non mesuré dans cet environnement'); }
+
+  // Bench 6 dual axis (atlas only)
+  if (env['bench-6-contention-wt']) {
+  const b6 = env['bench-6-contention-wt'].series;
+  trackChart(new Chart(document.getElementById('chart-bench6-dual'), {
+    type: 'bar',
+    data: {
+      labels: b6.map(s => s.workers),
+      datasets: [
+        { type: 'bar', label: 'Throughput (msg/s)', data: b6.map(s => s.throughput_msg_s),
+          backgroundColor: COLORS.primary, yAxisID: 'y' },
+        { type: 'line', label: 'Conflicts/op WT', data: b6.map(s => s.conflicts_per_op),
+          borderColor: COLORS.red, backgroundColor: COLORS.red, yAxisID: 'y1', tension: 0.3 }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } },
+      scales: { x: { title: { display: true, text: 'Workers' } },
+                y: { type: 'linear', position: 'left', title: { display: true, text: 'msg/s' } },
+                y1: { type: 'linear', position: 'right', title: { display: true, text: 'conflicts/op' },
+                      grid: { drawOnChartArea: false } } } }
+  }));
+  } else { hideBox('chart-bench6-dual', 'Bench 6 non mesuré dans cet environnement'); }
+
+  // Bench 10 sweep K at 200w (both envs)
+  const b10 = env['bench-10-bucket-sweep'];
+  const at200 = b10.series.find(s => s.workers === 200);
+  const kLabels = ['SORTED', 'K=4', 'K=16', 'K=32', 'K=64', 'K=128'];
+  const kKeys = ['SORTED', 'K_4', 'K_16', 'K_32', 'K_64', 'K_128'];
+  trackChart(new Chart(document.getElementById('chart-bench10-sweep'), {
+    data: {
+      labels: kLabels,
+      datasets: [
+        { type: 'bar', label: 'Throughput (msg/s)', data: kKeys.map(k => at200.throughput[k]),
+          backgroundColor: ['#94a3b8', '#3b82f6', '#3b82f6', '#f59e0b', '#10b981', '#10b981'], yAxisID: 'y' },
+        { type: 'line', label: 'Conflicts/op WT', data: kKeys.map(k => at200.conflicts_per_op[k]),
+          borderColor: COLORS.red, backgroundColor: COLORS.red, yAxisID: 'y1', tension: 0.3 }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } },
+      scales: { y: { type: 'linear', position: 'left', title: { display: true, text: 'msg/s' } },
+                y1: { type: 'linear', position: 'right', title: { display: true, text: 'conflicts/op' },
+                      grid: { drawOnChartArea: false } } } }
+  }));
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// CORRELATIONS (Plotly scatters)
+// ═════════════════════════════════════════════════════════════════════
+function renderCorrelations() {
+  // Combined scatter : conflicts/op vs throughput, all atlas benches.
+  const points = [];
+
+  // Bench 6 (atlas only)
+  if (env['bench-6-contention-wt']) {
+  for (const s of env['bench-6-contention-wt'].series) {
+    points.push({
+      bench: 'Bench 6', workers: s.workers, conflicts: s.conflicts_per_op,
+      throughput: s.throughput_msg_s, mode: 'SORTED'
+    });
+  }
+  }
+  // Bench 9
+  for (const s of env['bench-9-polling-modes'].series) {
+    const modes = ['SORTED', 'BATCH_10', 'RESERVED_10', 'BUCKETED_16'];
+    for (const m of modes) {
+      points.push({
+        bench: 'Bench 9', workers: s.workers, conflicts: s.conflicts_per_op[m],
+        throughput: s.throughput[m], mode: m
+      });
+    }
+  }
+  // Bench 10
+  for (const s of env['bench-10-bucket-sweep'].series) {
+    const kKeys = ['SORTED', 'K_4', 'K_16', 'K_32', 'K_64', 'K_128'];
+    for (const k of kKeys) {
+      points.push({
+        bench: 'Bench 10', workers: s.workers, conflicts: s.conflicts_per_op[k],
+        throughput: s.throughput[k], mode: k
+      });
+    }
+  }
+
+  const byBench = {};
+  for (const p of points) {
+    if (!byBench[p.bench]) byBench[p.bench] = [];
+    byBench[p.bench].push(p);
+  }
+  const colors = { 'Bench 6': COLORS.sorted, 'Bench 9': COLORS.primary, 'Bench 10': COLORS.green };
+
+  const traces = Object.entries(byBench).map(([bench, pts]) => ({
+    x: pts.map(p => p.conflicts),
+    y: pts.map(p => p.throughput),
+    mode: 'markers',
+    type: 'scatter',
+    name: bench,
+    marker: {
+      color: colors[bench],
+      size: pts.map(p => Math.log10(Math.max(1, p.workers)) * 6),
+      opacity: 0.7,
+      line: { color: '#fff', width: 1 }
+    },
+    text: pts.map(p => `${p.bench} · ${p.mode} · ${p.workers}w`),
+    hovertemplate: '%{text}<br>conflicts/op: %{x:.2f}<br>throughput: %{y:.0f} msg/s<extra></extra>'
+  }));
+
+  Plotly.newPlot('scatter-conflicts-throughput', traces, {
+    ...plotlyLayout,
+    xaxis: { title: 'Conflicts/op WT', type: 'log' },
+    yaxis: { title: 'Throughput (msg/s)' },
+    showlegend: true, legend: { x: 0.02, y: 0.98 }
+  }, { displayModeBar: false, responsive: true });
+
+  // ─── Throughput vs workers (Bench 11, both modes) ───
+  const b11 = env['bench-11-bucketed-efficiency'];
+  const durations = b11.params.job_durations_ms;
+  const tracesTW = [];
+
+  for (const d of durations) {
+    const cells = b11.matrix.filter(c => c.job_duration_ms === d);
+    cells.sort((a, b) => a.workers - b.workers);
+    tracesTW.push({
+      x: cells.map(c => c.workers),
+      y: cells.map(c => c.throughput_msg_s.SORTED),
+      mode: 'lines+markers',
+      type: 'scatter',
+      name: `SORTED · ${d}ms`,
+      line: { color: COLORS.red, dash: 'dot' },
+      marker: { size: 8, color: COLORS.red },
+      legendgroup: 'SORTED',
+      showlegend: d === durations[0]
+    });
+    tracesTW.push({
+      x: cells.map(c => c.workers),
+      y: cells.map(c => c.throughput_msg_s.BUCKETED_32),
+      mode: 'lines+markers',
+      type: 'scatter',
+      name: `BUCKETED · ${d}ms`,
+      line: { color: COLORS.primary },
+      marker: { size: 8, color: COLORS.primary },
+      legendgroup: 'BUCKETED',
+      showlegend: d === durations[0]
+    });
+  }
+
+  Plotly.newPlot('scatter-throughput-workers', tracesTW, {
+    ...plotlyLayout,
+    xaxis: { title: 'Workers' },
+    yaxis: { title: 'Throughput (msg/s)' },
+    showlegend: true
+  }, { displayModeBar: false, responsive: true });
+
+  // ─── Efficiency vs duration ───
+  const workers = b11.params.worker_counts;
+  const tracesEff = [];
+  for (const w of workers) {
+    const cells = b11.matrix.filter(c => c.workers === w);
+    cells.sort((a, b) => a.job_duration_ms - b.job_duration_ms);
+    tracesEff.push({
+      x: cells.map(c => c.job_duration_ms),
+      y: cells.map(c => c.efficiency_pct.SORTED),
+      mode: 'lines+markers',
+      type: 'scatter',
+      name: `SORTED ${w}w`,
+      line: { color: COLORS.red, dash: 'dot' },
+      marker: { size: 7 }
+    });
+    tracesEff.push({
+      x: cells.map(c => c.job_duration_ms),
+      y: cells.map(c => c.efficiency_pct.BUCKETED_32),
+      mode: 'lines+markers',
+      type: 'scatter',
+      name: `BUCKETED ${w}w`,
+      line: { color: COLORS.primary },
+      marker: { size: 7 }
+    });
+  }
+
+  Plotly.newPlot('line-efficiency-duration', tracesEff, {
+    ...plotlyLayout,
+    xaxis: { title: 'Job duration (ms)', type: 'log' },
+    yaxis: { title: 'Efficacité (%)', range: [0, 100] },
+    showlegend: true
+  }, { displayModeBar: false, responsive: true });
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// THEORETICAL vs OBSERVED
+// ═════════════════════════════════════════════════════════════════════
+function renderTheoretical() {
+  const b11 = env['bench-11-bucketed-efficiency'];
+  // Taxe réseau mesurée (overhead par job, colonne 10w) : ~36 ms cross-AZ Atlas, ~4 ms en local rs0.
+  const NET_TAX_MS = envId === 'local' ? 4 : 36;
+  const pts = [];
+  for (const cell of b11.matrix) {
+    const theoretical = cell.workers * 1000 / cell.job_duration_ms;
+    // Plafond réseau atteignable : on ne peut pas faire mieux que N / (W + 2·RTT).
+    const ceiling = cell.workers * 1000 / (cell.job_duration_ms + NET_TAX_MS);
+    pts.push({
+      theoretical,
+      ceiling,
+      sorted: cell.throughput_msg_s.SORTED,
+      bucketed: cell.throughput_msg_s.BUCKETED_32,
+      label: `${cell.workers}w × ${cell.job_duration_ms}ms`
+    });
+  }
+  // Tri par théorique pour que la ligne plafond soit propre.
+  pts.sort((a, b) => a.theoretical - b.theoretical);
+
+  // Diagonal y=x line
+  const allMax = Math.max(...pts.flatMap(p => [p.theoretical, p.sorted, p.bucketed]));
+
+  Plotly.newPlot('scatter-theoretical', [
+    {
+      x: [1, allMax],
+      y: [1, allMax],
+      mode: 'lines',
+      type: 'scatter',
+      name: 'Théorique N/W (zéro-latence, fiction)',
+      line: { color: '#9ca3af', dash: 'dash', width: 1 },
+      hoverinfo: 'skip'
+    },
+    {
+      x: pts.map(p => p.theoretical),
+      y: pts.map(p => p.ceiling),
+      mode: 'lines+markers',
+      type: 'scatter',
+      name: `Plafond réseau N/(W+${NET_TAX_MS}ms) — la vraie cible`,
+      line: { color: COLORS.amber || '#f0a020', width: 2 },
+      marker: { color: COLORS.amber || '#f0a020', size: 6, symbol: 'diamond' },
+      text: pts.map(p => p.label),
+      hovertemplate: '%{text}<br>plafond réseau: %{y:.0f} msg/s<extra></extra>'
+    },
+    {
+      x: pts.map(p => p.theoretical),
+      y: pts.map(p => p.sorted),
+      mode: 'markers',
+      type: 'scatter',
+      name: 'SORTED observé',
+      marker: { color: COLORS.red, size: 10 },
+      text: pts.map(p => p.label),
+      hovertemplate: '%{text}<br>théo: %{x:.0f}<br>réel: %{y:.0f}<extra></extra>'
+    },
+    {
+      x: pts.map(p => p.theoretical),
+      y: pts.map(p => p.bucketed),
+      mode: 'markers',
+      type: 'scatter',
+      name: 'BUCKETED+fallback observé',
+      marker: { color: COLORS.primary, size: 10 },
+      text: pts.map(p => p.label),
+      hovertemplate: '%{text}<br>théo: %{x:.0f}<br>réel: %{y:.0f}<extra></extra>'
+    }
+  ], {
+    ...plotlyLayout,
+    xaxis: { title: 'Throughput théorique N/W (msg/s)', type: 'log' },
+    yaxis: { title: 'Throughput réel (msg/s)', type: 'log' },
+    showlegend: true, legend: { x: 0.02, y: 0.98 }
+  }, { displayModeBar: false, responsive: true });
+
+  // ─── Ceiling chart : max throughput observed across all benches by job_duration ───
+  const ceilingByDuration = {};
+  for (const cell of b11.matrix) {
+    const d = cell.job_duration_ms;
+    if (!ceilingByDuration[d]) ceilingByDuration[d] = { sorted: 0, bucketed: 0 };
+    ceilingByDuration[d].sorted = Math.max(ceilingByDuration[d].sorted, cell.throughput_msg_s.SORTED);
+    ceilingByDuration[d].bucketed = Math.max(ceilingByDuration[d].bucketed, cell.throughput_msg_s.BUCKETED_32);
+  }
+  const durations = Object.keys(ceilingByDuration).map(Number).sort((a, b) => a - b);
+
+  Plotly.newPlot('ceiling-chart', [
+    {
+      x: durations,
+      y: durations.map(d => ceilingByDuration[d].sorted),
+      mode: 'lines+markers',
+      type: 'scatter',
+      name: 'SORTED max',
+      line: { color: COLORS.red, width: 2 },
+      marker: { size: 10 }
+    },
+    {
+      x: durations,
+      y: durations.map(d => ceilingByDuration[d].bucketed),
+      mode: 'lines+markers',
+      type: 'scatter',
+      name: 'BUCKETED max',
+      line: { color: COLORS.primary, width: 2 },
+      marker: { size: 10 }
+    },
+    {
+      x: durations,
+      y: durations.map(() => 1500),
+      mode: 'lines',
+      type: 'scatter',
+      name: 'Plafond cluster (~1500)',
+      line: { color: COLORS.accent, dash: 'dash', width: 1 },
+      hoverinfo: 'skip'
+    }
+  ], {
+    ...plotlyLayout,
+    xaxis: { title: 'Job duration (ms)', type: 'log' },
+    yaxis: { title: 'Throughput max observé (msg/s)' },
+    showlegend: true, legend: { x: 0.02, y: 0.98 }
+  }, { displayModeBar: false, responsive: true });
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// MODE COMPARISON (Bench 9)
+// ═════════════════════════════════════════════════════════════════════
+function renderModeComparison() {
+  const b9 = env['bench-9-polling-modes'];
+  const workers = b9.series.map(s => s.workers);
+  const modes = ['SORTED', 'BATCH_10', 'RESERVED_10', 'BUCKETED_16'];
+  const modeColors = {
+    'SORTED': COLORS.sorted,
+    'BATCH_10': COLORS.accent,
+    'RESERVED_10': COLORS.red,
+    'BUCKETED_16': COLORS.primary
+  };
+
+  // Throughput
+  trackChart(new Chart(document.getElementById('chart-bench9-throughput'), {
+    type: 'line',
+    data: {
+      labels: workers,
+      datasets: modes.map(m => ({
+        label: m,
+        data: b9.series.map(s => s.throughput[m]),
+        borderColor: modeColors[m],
+        backgroundColor: modeColors[m] + '33',
+        tension: 0.3,
+      }))
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } },
+      scales: { x: { title: { display: true, text: 'Workers' } },
+                y: { title: { display: true, text: 'msg/s' } } } }
+  }));
+
+  // Conflicts
+  trackChart(new Chart(document.getElementById('chart-bench9-conflicts'), {
+    type: 'line',
+    data: {
+      labels: workers,
+      datasets: modes.map(m => ({
+        label: m,
+        data: b9.series.map(s => s.conflicts_per_op[m]),
+        borderColor: modeColors[m],
+        backgroundColor: modeColors[m] + '33',
+        tension: 0.3,
+      }))
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } },
+      scales: { x: { title: { display: true, text: 'Workers' } },
+                y: { title: { display: true, text: 'conflicts/op' } } } }
+  }));
+
+  // Heatmap ratios mode/SORTED across workers
+  const ratioModes = ['BATCH_10', 'RESERVED_10', 'BUCKETED_16'];
+  const ratioMatrix = ratioModes.map(m =>
+    b9.series.map(s => s.throughput[m] / s.throughput.SORTED)
+  );
+
+  Plotly.newPlot('heatmap-modes-ratio', [{
+    z: ratioMatrix,
+    x: workers.map(w => `${w} w`),
+    y: ratioModes.map(m => m.replace('_', '(') + ')'),
+    type: 'heatmap',
+    colorscale: [
+      [0, '#dc2626'], [0.25, '#f87171'], [0.4, '#fca5a5'],
+      [0.5, '#ffffff'],
+      [0.6, '#a7f3d0'], [0.75, '#34d399'], [1, '#059669']
+    ],
+    zmin: 0.3, zmax: 1.7, zmid: 1.0,
+    text: ratioMatrix.map(row => row.map(v => `×${v.toFixed(2)}`)),
+    texttemplate: '%{text}',
+    textfont: { color: '#000', size: 13, weight: 'bold' },
+    colorbar: { title: 'ratio vs SORTED' }
+  }], {
+    ...plotlyLayout,
+    xaxis: { title: 'Workers' },
+    yaxis: { title: 'Mode' }
+  }, { displayModeBar: false, responsive: true });
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// BOOT + ENV SWITCH
+// ═════════════════════════════════════════════════════════════════════
+function renderAll() {
+  destroyCharts();
+  renderStatsCards();
+  renderHeatmaps();
+  renderScaling();
+  renderCorrelations();
+  renderTheoretical();
+  renderModeComparison();
+}
+
+function switchEnv(id) {
+  if (!ENVS[id]) return;
+  envId = id;
+  env = ENVS[id].benches;
+  // boutons actifs
+  document.querySelectorAll('.env-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.env === id);
+  });
+  const banner = document.getElementById('env-banner');
+  if (banner) banner.textContent = ENVS[id].label;
+  renderAll();
+}
+
+document.querySelectorAll('.env-btn').forEach(b => {
+  b.addEventListener('click', () => switchEnv(b.dataset.env));
+});
+
+renderAll();
+</script>
+
+</body>
+</html>

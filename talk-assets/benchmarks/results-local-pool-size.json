@@ -1,0 +1,56 @@
+{
+  "schema_version" : "1.0",
+  "metadata" : {
+    "generated_at" : "2026-06-03T18:37:53.774270",
+    "suffix" : "local-pool-size",
+    "machine" : "Mac OS X / 14 CPU / 12288 MB heap",
+    "bench_config" : {
+      "pause_seconds" : 3,
+      "warmup_seconds" : 5,
+      "repeats" : 3
+    }
+  },
+  "benchmarks" : {
+    "bench-17-pool-size" : {
+      "name" : "MongoDB connection pool size sweep (BUCKETED K=32, 1000w × 100ms)",
+      "params" : {
+        "pool_sizes" : [ 100, 200, 500, 1000, 2000 ],
+        "workers" : 1000,
+        "job_duration_ms" : 100,
+        "buckets_k" : 32,
+        "run_seconds" : 15
+      },
+      "series" : [ {
+        "max_pool_size" : 100,
+        "throughput_msg_s" : 5988.768324100365,
+        "lock_latency_median_ms" : 17.33875,
+        "done_latency_median_ms" : 25.368167,
+        "cpu_system_pct_mean" : 57.989599400546275
+      }, {
+        "max_pool_size" : 200,
+        "throughput_msg_s" : 4629.898108860966,
+        "lock_latency_median_ms" : 37.791416,
+        "done_latency_median_ms" : 63.513375,
+        "cpu_system_pct_mean" : 53.37265859542549
+      }, {
+        "max_pool_size" : 500,
+        "throughput_msg_s" : 4689.6763534210695,
+        "lock_latency_median_ms" : 66.59625,
+        "done_latency_median_ms" : 61.487583,
+        "cpu_system_pct_mean" : 50.43511530391516
+      }, {
+        "max_pool_size" : 1000,
+        "throughput_msg_s" : 4750.852018856645,
+        "lock_latency_median_ms" : 61.754333,
+        "done_latency_median_ms" : 58.359959,
+        "cpu_system_pct_mean" : 50.78012591286764
+      }, {
+        "max_pool_size" : 2000,
+        "throughput_msg_s" : 4399.053213184682,
+        "lock_latency_median_ms" : 70.011167,
+        "done_latency_median_ms" : 67.621625,
+        "cpu_system_pct_mean" : 51.071299246860775
+      } ]
+    }
+  }
+}
