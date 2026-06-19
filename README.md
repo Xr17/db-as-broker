@@ -4,6 +4,8 @@ POC pédagogique : **utiliser MongoDB comme moteur de queue de tâches**, en rem
 
 Stack : Java 21 (records, virtual threads), Spring Boot 3.4, driver MongoDB sync **sans Spring Data** (pour voir les requêtes brutes), Micrometer + Prometheus, Testcontainers, JMH.
 
+> **Disclaimer** — Ce projet est à des fins **pédagogiques uniquement**. Il illustre les mécanismes d'une queue pilotée par base de données mais n'est **pas production-ready** : pas de gestion des erreurs exhaustive, pas de hardening sécurité, pas de tests de charge à l'échelle, configuration simplifiée à dessein. Ne pas utiliser tel quel en production.
+
 ---
 
 ## Démarrage rapide
